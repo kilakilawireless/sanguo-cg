@@ -19,6 +19,7 @@ import {OFFICERS} from '../data/officers.mjs';
 import {QUESTS} from '../data/quests.mjs';
 import {injuryOf} from '../core/injury.mjs';
 import {expFor,MAX_LEVEL} from '../core/stats.mjs';
+import {escapeRate} from '../core/combat.mjs';
 
 const ELEM_COLOR={earth:'#c9a25a',water:'#5fb4ff',fire:'#ff7a3a',wind:'#8ee08a'};
 const ST_MARK={poison:['毒','#9b5de5'],sleep:['睡','#5fb4ff'],stone:['石','#9a9a9a'],confuse:['亂','#ff8a3a'],drunk:['醉','#e85a8a'],forget:['忘','#c9a25a']};
@@ -195,13 +196,14 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
      h('button',{class:'primary',onclick:()=>askTarget({kind:'attack'},'enemy')},'攻擊'),
      h('button',{disabled:!m.skills.length,onclick:skillMenu},'技能'),
      h('button',{onclick:()=>push({kind:'defend'})},'防禦')):
+    // 逃跑鈕寫這次成功率（每逃一次 +30%；第 248 輪）
     h('div',{class:'btns six'},
      h('button',{class:'primary',onclick:()=>askTarget({kind:'attack'},'enemy')},'攻擊'),
      h('button',{disabled:!m.skills.length,onclick:skillMenu},'技能'),
      h('button',{onclick:()=>push({kind:'defend'})},'防禦'),
      h('button',{onclick:itemMenu},'道具'),
      h('button',{disabled:!b.captureRoom&&!P.petRoom(p),onclick:()=>askTarget({kind:'capture'},'enemy')},'捕捉'),
-     h('button',{disabled:!b.canEscape,onclick:()=>{cmds.push({actor:who,kind:'escape'});while(cmds.length<sl.length)cmds.push({actor:sl[cmds.length],kind:'skip'});runRound();}},'逃跑')));
+     h('button',{disabled:!b.canEscape,onclick:()=>{cmds.push({actor:who,kind:'escape'});while(cmds.length<sl.length)cmds.push({actor:sl[cmds.length],kind:'skip'});runRound();}},b.canEscape?`逃跑 ${Math.round(escapeRate(b.escapeTries+1,m.luck||1,m.lv,Math.max(...foes(b).map(u=>u.lv)))*100)}%`:'逃跑')));
   }
   // 捕捉清單另寫同種已經有幾隻（第 155 輪）
   // 藥對這個人實際補多少（滿的寫不用補；第 152 輪）

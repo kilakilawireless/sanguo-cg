@@ -19,7 +19,7 @@ import {OFFICERS} from '../data/officers.mjs';
 import {QUESTS} from '../data/quests.mjs';
 import {injuryOf} from '../core/injury.mjs';
 import {expFor,MAX_LEVEL} from '../core/stats.mjs';
-import {escapeRate,elemMod} from '../core/combat.mjs';
+import {escapeRate,elemMod,raceMod} from '../core/combat.mjs';
 
 const ELEM_COLOR={earth:'#c9a25a',water:'#5fb4ff',fire:'#ff7a3a',wind:'#8ee08a'};
 const ST_MARK={poison:['毒','#9b5de5'],sleep:['睡','#5fb4ff'],stone:['石','#9a9a9a'],confuse:['亂','#ff8a3a'],drunk:['醉','#e85a8a'],forget:['忘','#c9a25a']};
@@ -185,12 +185,13 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
     if(c.target&&!U(c.target)?.alive)c.target=null;return {...autoCommand(b,c,u,id=>P.countItem(p,id),ITEMS,i===0),actor:who,useItem};});
    runRound();
   }
-  // 屬性魔法選目標時寫對這隻的相剋加減（第 249 輪）
-  const elemTag=(u,sk)=>{if(!sk?.elem||!u.elem)return '';const v=elemMod({[sk.elem]:10},u.elem);return v?`（屬性${v>0?'有利 +':'不利 '}${v}%）`:'';};
+  // 攻擊、物理技能、攻擊魔法選目標時寫對這隻的屬性＋種族相剋加減（同 core/battle.mjs 的算法；第 249、250 輪）
+  const modTag=(a,u,c)=>{const sk=c.kind==='skill'?SKILLS[c.skill]:null;if(c.kind!=='attack'&&!['phys','magic'].includes(sk?.kind))return '';
+   const v=Math.round(elemMod(sk?.kind==='magic'&&sk.elem?{[sk.elem]:10}:a.elem,u.elem)+raceMod(a.race,u.race));return v?`（相剋${v>0?'有利 +':'不利 '}${v}%）`:'';};
   function drawCmd(){
    if(phase!=='cmd'){cmd.replaceChildren(h('div',{class:'hint'},over?'':'……'));return;}
    const sl=slots(),i=cmds.length,who=sl[i],m=U(who),isPet=who==='pet';
-   if(target){cmd.replaceChildren(h('div',{class:'hint'},target.hint),h('div',{class:'list'},...target.list.map(u=>h('button',{onclick:()=>pick(u.uid)},`${nm(u)}${u.side==='ally'?` ${u.hp}/${u.maxHp}`:` Lv${u.lv}${u.hp<=u.maxHp*.3?'・快倒了':''}`}${target.c.kind==='capture'?`（${captureRate(me(),u)}%${(n=>n?`・已有 ${n} 隻`:'')(p.pets.filter(x=>x.mon===u.mon).length)}）`:''}${target.c.kind==='item'?itemGain(u,target.c.item):''}${target.c.kind==='skill'&&SKILLS[target.c.skill].kind==='heal'?healGain(u,target.c):''}${u.side==='enemy'&&target.c.kind==='skill'?elemTag(u,SKILLS[target.c.skill]):''}`)),h('button',{onclick:()=>{target=null;drawCmd();}},'取消')));return;}
+   if(target){cmd.replaceChildren(h('div',{class:'hint'},target.hint),h('div',{class:'list'},...target.list.map(u=>h('button',{onclick:()=>pick(u.uid)},`${nm(u)}${u.side==='ally'?` ${u.hp}/${u.maxHp}`:` Lv${u.lv}${u.hp<=u.maxHp*.3?'・快倒了':''}`}${target.c.kind==='capture'?`（${captureRate(me(),u)}%${(n=>n?`・已有 ${n} 隻`:'')(p.pets.filter(x=>x.mon===u.mon).length)}）`:''}${target.c.kind==='item'?itemGain(u,target.c.item):''}${target.c.kind==='skill'&&SKILLS[target.c.skill].kind==='heal'?healGain(u,target.c):''}${u.side==='enemy'?modTag(m,u,target.c):''}`)),h('button',{onclick:()=>{target=null;drawCmd();}},'取消')));return;}
    cmd.replaceChildren(h('div',{class:'row'},h('span',{class:'hint grow'},isPet?`寵物 ${m.name} 的行動`:sl.filter(x=>x==='p').length>1?`${m.name} 第 ${i+1}／2 次行動`:`${m.name} 的行動`,
      // 還沒抓過寵物：提醒可以抓（原作人人帶寵物，後面的頭目也是照帶寵物調的）
      !isPet&&!p.pets.length&&p.lv>=4&&b.captureRoom?h('span',{class:'small muted'},'　沒有寵物？把怪打到殘血再按「捕捉」'):null),i?h('button',{class:'small',onclick:()=>{cmds.pop();drawCmd();}},'重選上一個'):null),

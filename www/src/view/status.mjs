@@ -136,6 +136,8 @@ export function openStatus(tab='stat',onChange){
      h('div',{class:'row small wrap'},h('span',{class:'nw'},'生命 ',bar(x.hp,t.maxHp,'#c8463a'),` ${x.hp}/${t.maxHp}`),h('span',{class:'nw'},'魔力 ',bar(x.mp,t.maxMp,'#4f9ee8'),` ${x.mp}/${t.maxMp}`)),
      expRow(x,G.last?.pet?.[x.uid]),
      h('div',{class:'small muted'},`攻擊 ${t.atk}　防禦 ${t.def}　敏捷 ${t.agi}　精神 ${t.spr}　回復 ${t.rec}`),
+     // 寵物的屬性與打四種純屬性怪的加減（同主角那行；第 254 輪）
+     h('div',{class:'small muted'},`屬性 ${ELEMS.filter(k=>m.elem?.[k]).map(k=>`${ELEM_NAMES[k]}${m.elem[k]}`).join(' ')||'無'}・打純屬性：`+ELEMS.map(k=>{const v=Math.round(elemMod(m.elem,{[k]:10}));return `${ELEM_NAMES[k]}${v>0?'+':''}${v}%`;}).join(' ')),
      nextLv(t,petStats({...x,lv:x.lv+1})),
      petSkills(x).length?h('div',{class:'small'},'技能：',petSkills(x).map(s=>`${SKILLS[s.id].name} Lv${s.lv}`).join('、'),
       // 學來的技能可以到寵物小屋升級（第 140 輪）

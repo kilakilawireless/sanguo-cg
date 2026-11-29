@@ -48,11 +48,11 @@ export function showMap(){
   h('div',{class:'map',html:svg},...nodes)));
 }
 
-// 進野外時說這裡的怪多是什麼屬性、你打牠們平均加減多少（屬性＋種族，同 core/battle.mjs；第 252 輪）
-function affinity(p,pl){const list=(pl.floorMons?pl.floorMons(1):pl.mons)||[],tot=list.reduce((a,x)=>a+x[1],0);if(!tot)return '';
+// 進野外時說這裡的怪多是什麼屬性、你打牠們平均加減多少（屬性＋種族，同 core/battle.mjs；第 252 輪）；下樓時說那層的（第 253 輪）
+function affinity(p,pl,floor=1){const list=(pl.floorMons?pl.floorMons(floor):pl.mons)||[],tot=list.reduce((a,x)=>a+x[1],0);if(!tot)return '';
  const el={};let v=0;for(const [id,w] of list){const m=MONSTERS[id];for(const k of ELEMS)el[k]=(el[k]||0)+(m.elem?.[k]||0)*w;v+=(elemMod(p.elem,m.elem)+raceMod('human',m.race))*w/tot;}
  const top=ELEMS.reduce((a,k)=>el[k]>el[a]?k:a,ELEMS[0]);v=Math.round(v);
- return `這裡的怪多是${ELEM_NAMES[top]}屬性，你打牠們平均${v>0?'有利 +':v<0?'不利 ':'加減 '}${v}%。`;}
+ return `${floor>1?'這層':'這裡'}的怪多是${ELEM_NAMES[top]}屬性，你打牠們平均${v>0?'有利 +':v<0?'不利 ':'加減 '}${v}%。`;}
 function enter(id){const p=G.p;p.dungeon={place:id,floor:1,explore:0};save();go.field();const t=affinity(p,PLACES[id]);if(t)toast(t);}
 
 // 每層的怪物等級範圍（下樓時也寫出來；第 234 輪）
@@ -135,7 +135,7 @@ export function showField({paused=false,resume='walk'}={}){
   else if(pl.floors&&d.explore>=100){
    // 平定過的頭目：按鈕寫明是重打、不會再給晉級道具（第 225 輪）
    if(isBossFloor)kids.push(h('button',{class:'primary',onclick:fightBoss},p.flags[pl.flag]?(pl.reward?'重打頭目（不再給道具）':'重打頭目'):'挑戰頭目'));
-   else if(d.floor<pl.floors)kids.push(h('button',{class:'primary',onclick:()=>{d.floor++;d.explore=0;save();stop();showField();const [a,b]=floorLv(pl,d.floor);toast(`來到 ${d.floor}F（共 ${pl.floors} 層），這層的怪 Lv${a}～${b}`+(pl.boss&&d.floor===pl.boss.at?'，頭目就在這層。':'。'));}},`下到 ${d.floor+1}F`));
+   else if(d.floor<pl.floors)kids.push(h('button',{class:'primary',onclick:()=>{d.floor++;d.explore=0;save();stop();showField();const [a,b]=floorLv(pl,d.floor);toast(`來到 ${d.floor}F（共 ${pl.floors} 層），這層的怪 Lv${a}～${b}`+(pl.boss&&d.floor===pl.boss.at?'，頭目就在這層。':'。')+(pl.floorMons?affinity(p,pl,d.floor):''),3200);}},`下到 ${d.floor+1}F`));
   }
   if(!isHall&&canGather().length)kids.push(h('button',{class:gathering()?'on':'',onclick:gatherBtn},gathering()?`停止${SKILLS[mode.slice(2)].name}${(k=>k?`（採到 ${k}）`:'')(Object.values(haul.got).reduce((a,b)=>a+b,0))}`:'採集'));
   if(!isHall)kids.push(stopBtn);

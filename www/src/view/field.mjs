@@ -6,6 +6,8 @@ import {openStatus,potButton,statusButton} from './status.mjs';
 import {PLACES,PLACE_ORDER,ROADS,TOWNS} from '../data/places.mjs';
 import {ITEMS,sellPrice} from '../data/items.mjs';
 import {MONSTERS} from '../data/monsters.mjs';
+import {elemMod,raceMod} from '../core/combat.mjs';
+import {ELEMS,ELEM_NAMES} from '../core/stats.mjs';
 import {SKILLS,SKILL_EXP} from '../data/skills.mjs';
 import {QUESTS,QUEST_ORDER} from '../data/quests.mjs';
 import * as P from '../core/player.mjs';
@@ -46,7 +48,12 @@ export function showMap(){
   h('div',{class:'map',html:svg},...nodes)));
 }
 
-function enter(id){const p=G.p;p.dungeon={place:id,floor:1,explore:0};save();go.field();}
+// 進野外時說這裡的怪多是什麼屬性、你打牠們平均加減多少（屬性＋種族，同 core/battle.mjs；第 252 輪）
+function affinity(p,pl){const list=(pl.floorMons?pl.floorMons(1):pl.mons)||[],tot=list.reduce((a,x)=>a+x[1],0);if(!tot)return '';
+ const el={};let v=0;for(const [id,w] of list){const m=MONSTERS[id];for(const k of ELEMS)el[k]=(el[k]||0)+(m.elem?.[k]||0)*w;v+=(elemMod(p.elem,m.elem)+raceMod('human',m.race))*w/tot;}
+ const top=ELEMS.reduce((a,k)=>el[k]>el[a]?k:a,ELEMS[0]);v=Math.round(v);
+ return `這裡的怪多是${ELEM_NAMES[top]}屬性，你打牠們平均${v>0?'有利 +':v<0?'不利 ':'加減 '}${v}%。`;}
+function enter(id){const p=G.p;p.dungeon={place:id,floor:1,explore:0};save();go.field();const t=affinity(p,PLACES[id]);if(t)toast(t);}
 
 // 每層的怪物等級範圍（下樓時也寫出來；第 234 輪）
 function floorLv(pl,floor){const lo=pl.lv[0]+(pl.floors?Math.floor((floor-1)*(pl.lv[1]-pl.lv[0])/Math.max(1,pl.floors-1)):0);return [lo,Math.min(pl.lv[1],lo+2)];}

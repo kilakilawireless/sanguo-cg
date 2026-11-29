@@ -1,6 +1,7 @@
 // 狀態視窗：能力與配點、裝備、道具、技能、聲望。
 import {h,modal,toast,bar,ask,injTag,choose} from './ui.mjs';
 import {injuryOf,treatCost} from '../core/injury.mjs';
+import {elemMod} from '../core/combat.mjs';
 import {G,save,repTitle} from '../game.mjs';
 import {FIST_ATK,careTargets,useFieldSkill,stats,allocBp,jobTitle,equip,unequip,useItemOutside,canEquip,capOf,forgetSkill,BAG_SIZE,weaponOf,removeItem,useLv,betterGear,gearUpgrades} from '../core/player.mjs';
 import {BP_KEYS,BP_NAMES,STAT_NAMES,ELEMS,ELEM_NAMES,singleCapAt,expFor} from '../core/stats.mjs';
@@ -85,6 +86,8 @@ export function openStatus(tab='stat',onChange){
     // 晉級還差什麼（第 147 輪）
     (c=>c.rows.length?h('div',{class:'small'+(c.ok?' green':'')},c.ok?`晉級條件都達到了，回城找師傅晉級為${c.name}。`:`晉級為${c.name}還差：`+c.rows.filter(r=>!r[1]).map(([n,,now])=>`${n}（${now}）`).join('、')):null)(promoteCheck(p)),
     h('div',{class:'small'},'屬性：',ELEMS.filter(k=>p.elem[k]).map(k=>`${ELEM_NAMES[k]}${p.elem[k]}`).join(' ')),
+    // 打四種純屬性怪的加減，被打時正負相反（同 core/combat.mjs elemMod；第 251 輪）
+    h('div',{class:'small muted'},'打純屬性的怪：',ELEMS.map(k=>{const v=Math.round(elemMod(p.elem,{[k]:10}));return `${ELEM_NAMES[k]}${v>0?'+':''}${v}%`;}).join(' '),'（被牠們打時正負相反）'),
     h('div',{},p.freeBp?h('span',{class:'green'},`可分配 ${p.freeBp} 點（單項上限 ${cap}）`):h('span',{class:'muted small'},`升級得 4 點自己分配，單項上限 ${cap}`)),
     ...BP_KEYS.map(k=>h('div',{class:'bp-row'},h('span',{},BP_NAMES[k]),h('b',{},p.bp[k]/100),h('span',{class:'small muted'},p.freeBp?plusOne(p,s,k):''),
       h('button',{disabled:!p.freeBp,onclick:()=>{const r=allocBp(p,k,1);if(!r.ok)toast(r.msg);done();}},'+1'),

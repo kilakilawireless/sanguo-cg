@@ -188,6 +188,7 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
   // 攻擊、物理技能、攻擊魔法選目標時寫對這隻的屬性＋種族相剋加減（同 core/battle.mjs 的算法；第 249、250 輪）
   const modTag=(a,u,c)=>{const sk=c.kind==='skill'?SKILLS[c.skill]:null;if(c.kind!=='attack'&&!['phys','magic'].includes(sk?.kind))return '';
    const v=Math.round(elemMod(sk?.kind==='magic'&&sk.elem?{[sk.elem]:10}:a.elem,u.elem)+raceMod(a.race,u.race));return v?`（相剋${v>0?'有利 +':'不利 '}${v}%）`:'';};
+  // 寵物滿了捕捉鈕寫「（寵物滿）」，不然灰掉看不出原因（第 258 輪）
   function drawCmd(){
    if(phase!=='cmd'){cmd.replaceChildren(h('div',{class:'hint'},over?'':'……'));return;}
    const sl=slots(),i=cmds.length,who=sl[i],m=U(who),isPet=who==='pet';
@@ -205,7 +206,7 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
      h('button',{disabled:!m.skills.length,onclick:skillMenu},'技能'),
      h('button',{onclick:()=>push({kind:'defend'})},'防禦'),
      h('button',{onclick:itemMenu},'道具'),
-     h('button',{disabled:!b.captureRoom&&!P.petRoom(p),onclick:()=>askTarget({kind:'capture'},'enemy')},'捕捉'),
+     h('button',{disabled:!b.captureRoom&&!P.petRoom(p),title:!b.captureRoom&&!P.petRoom(p)?'寵物滿了，回狀態→寵物放生一隻才能再抓':null,onclick:()=>askTarget({kind:'capture'},'enemy')},!b.captureRoom&&!P.petRoom(p)?'捕捉（寵物滿）':'捕捉'),
      h('button',{disabled:!b.canEscape,onclick:()=>{cmds.push({actor:who,kind:'escape'});while(cmds.length<sl.length)cmds.push({actor:sl[cmds.length],kind:'skip'});runRound();}},b.canEscape?`逃跑 ${Math.round(escapeRate(b.escapeTries+1,m.luck||1,m.lv,Math.max(...foes(b).map(u=>u.lv)))*100)}%`:'逃跑')));
   }
   // 捕捉清單另寫同種已經有幾隻（第 155 輪）

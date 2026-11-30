@@ -130,13 +130,13 @@ export function openStatus(tab='stat',onChange){
    body=h('div',{class:'col'},h('div',{class:'small muted'},`寵物 ${p.pets.length}/${PET_MAX}。戰鬥中用「捕捉」抓怪物，血越少越好抓。帶寵物出戰時，你每回合行動一次，寵物也行動一次。`),
     p.pets.length>1?h('div',{class:'row small'},'排序：',...[['','抓到順序'],['grade','檔次高的在前'],['lv','等級高的在前']].map(([k,n])=>h('button',{class:'small'+(petSortOf()===k?' on':''),onclick:()=>{(p.settings||={}).petSort=k;done();}},n))):null,
     ...petOrder(p.pets).map(x=>{const t=petStats(x),out=p.petOut===x.uid,m=MONSTERS[x.mon];return h('div',{class:'panel col'},
-     h('div',{class:'row'},h('b',{class:'gold grow'},`${x.name} Lv${x.lv}`,injTag(x.inj),cureTag(x)),h('span',{class:'small muted'},`${RACE[m.race]}　檔次合計 ${gradeSum(x)}`),
+     h('div',{class:'row'},h('b',{class:'gold grow'},`${x.name} Lv${x.lv}`,injTag(x.inj),cureTag(x)),h('span',{class:'small muted'},`${RACE[m.race]}　檔次合計 ${gradeSum(x)}`,(o=>o.length&&o.every(y=>gradeSum(y)<gradeSum(x))?h('span',{class:'green'},'・同種最好'):null)(p.pets.filter(y=>y.mon===x.mon&&y.uid!==x.uid))),
       h('button',{class:out?'on':'',onclick:()=>{setPetOut(p,x.uid);done();}},out?'出戰中':'出戰'),
       h('button',{class:'small',onclick:async()=>{if(await ask(`放生${x.name}？放生後就找不回來了。`,'放生')){releasePet(p,x.uid);done();}}},'放生')),
      h('div',{class:'row small wrap'},h('span',{class:'nw'},'生命 ',bar(x.hp,t.maxHp,'#c8463a'),` ${x.hp}/${t.maxHp}`),h('span',{class:'nw'},'魔力 ',bar(x.mp,t.maxMp,'#4f9ee8'),` ${x.mp}/${t.maxMp}`)),
      expRow(x,G.last?.pet?.[x.uid]),
      h('div',{class:'small muted'},`攻擊 ${t.atk}　防禦 ${t.def}　敏捷 ${t.agi}　精神 ${t.spr}　回復 ${t.rec}`),
-     // 寵物的屬性與打四種純屬性怪的加減（同主角那行；第 254 輪）
+     // 寵物的屬性與打四種純屬性怪的加減（同主角那行；第 254 輪）；同種最好的標綠字在上面那行（第 256 輪）
      h('div',{class:'small muted'},`屬性 ${ELEMS.filter(k=>m.elem?.[k]).map(k=>`${ELEM_NAMES[k]}${m.elem[k]}`).join(' ')||'無'}・打純屬性：`+ELEMS.map(k=>{const v=Math.round(elemMod(m.elem,{[k]:10}));return `${ELEM_NAMES[k]}${v>0?'+':''}${v}%`;}).join(' ')),
      nextLv(t,petStats({...x,lv:x.lv+1})),
      petSkills(x).length?h('div',{class:'small'},'技能：',petSkills(x).map(s=>`${SKILLS[s.id].name} Lv${s.lv}`).join('、'),

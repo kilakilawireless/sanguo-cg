@@ -282,7 +282,9 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    // 撿到比身上好的裝備也寫出來（第 231 輪）
    const cv=gotIds.filter(id=>ITEMS[id].kind==='crystal').reduce((t,id)=>t+sellPrice(id),0),bagCv=p.bag.filter(x=>ITEMS[x.id].kind==='crystal').reduce((t,x)=>t+sellPrice(x.id)*x.n,0);
    if(got.length)lines.push(`得到 ${got.join('、')}`+(cv?`（魔石值 ${cv} 金，身上魔石共值 ${bagCv} 金）`:''));const up=[...new Set(gotIds)].filter(id=>ITEMS[id].slot&&P.betterGear(p,id));if(up.length)lines.push(`${up.map(id=>ITEMS[id].name).join('、')}比身上的好，到狀態→裝備換上。`);if(lost.length)lines.push(`道具欄滿了，丟下 ${lost.join('、')}${lostV?`（值 ${lostV} 金）`:''}。回城到道具店賣掉，或在狀態→道具丟掉便宜的東西騰位置。`);
-   const rr=makeRng(b.rngState^0x2545f491);for(const c of r.captured){const x=P.addPet(p,c.mon,c.lv,rr);if(x)lines.push(`捕捉到 ${x.name} Lv${x.lv}（檔次合計 ${gradeSum(x)}）！${p.petOut===x.uid?'牠會跟著出戰。':'在狀態的「寵物」裡可以換牠出戰。'}`);}
+   // 抓到已經有的種類時，比一下手上同種最好的那隻檔次（第 255 輪）
+   const sameBest=x=>{const o=p.pets.filter(y=>y.mon===x.mon&&y.uid!==x.uid);if(!o.length)return '';const g=Math.max(...o.map(gradeSum)),d=gradeSum(x)-g;return `，手上同種最好的 ${g}${d>0?`，這隻高 ${d}`:d<0?`，這隻低 ${-d}`:'，一樣'}`;};
+   const rr=makeRng(b.rngState^0x2545f491);for(const c of r.captured){const x=P.addPet(p,c.mon,c.lv,rr);if(x)lines.push(`捕捉到 ${x.name} Lv${x.lv}（檔次合計 ${gradeSum(x)}${sameBest(x)}）！${p.petOut===x.uid?'牠會跟著出戰。':'在狀態的「寵物」裡可以換牠出戰。'}`);}
    const po=P.petOutOf(p),pl0=po&&petLearnLv(po);
    // 學技能的等級跟著升：提醒回寵物小屋（學過的技能停在當時的等級；第 138 輪）
    // 寵物升級也寫最大生命、魔力加了多少（第 197 輪）

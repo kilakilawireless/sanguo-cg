@@ -10,7 +10,8 @@ import {OFFICERS,OFFICER_ORDER,PARTY_MAX} from '../data/officers.mjs';
 import {officerStats} from '../core/officer.mjs';
 import {RECIPES,CRAFT_EXP} from '../data/recipes.mjs';
 import {PET_SLOTS,PET_SKILL_SHOP,petSkills,petLearnLv,petLearnPrice,petStats} from '../core/pet.mjs';
-import {PLACES} from '../data/places.mjs';
+import {PLACES,PLACE_ORDER} from '../data/places.mjs';
+import {lockReason} from './field.mjs';
 import {QUESTS,QUEST_ORDER} from '../data/quests.mjs';
 import {goal} from './goal.mjs';
 import {injuryOf} from '../core/injury.mjs';
@@ -160,7 +161,9 @@ function jobBrief(j){const w=j.weapon?`拿${WEAPON_TYPE_NAMES[j.weapon]}`:'',a=(
  return [w,a&&`穿${a}`,m&&`本行技能${m}`].filter(Boolean).join('，')+(w||a||m?'。':'');}
 async function mentor(f,redraw){
  // 就職、轉職、晉級付了錢的寫花多少、剩多少（第 190 輪）
- const p=G.p,j=JOBS[f.job],mine=p.job===f.job,g0=p.gold,done=r=>{save();redraw();if(r?.msg)return say(f,r.msg+(p.gold<g0?`（花了 ${g0-p.gold} 金，剩 ${p.gold} 金）`:''));};
+ // 就職、晉級後寫新能去的地方（needJob／needRank；第 265 輪）
+ const locked0=PLACE_ORDER.filter(id=>lockReason(G.p,id)),opened=()=>(o=>o.length?`現在可以去${o.join('、')}了。`:'')(locked0.filter(id=>!lockReason(G.p,id)).map(id=>PLACES[id].name));
+ const p=G.p,j=JOBS[f.job],mine=p.job===f.job,g0=p.gold,done=r=>{save();redraw();if(r?.msg)return say(f,r.msg+(p.gold<g0?`（花了 ${g0-p.gold} 金，剩 ${p.gold} 金）`:'')+(r.ok?opened():''));};
  const teach=Object.entries(SKILLS).filter(([,s])=>s.teacher===f.job);
  const opts=[];
  if(!mine)opts.push({label:p.job==='none'?`就職成為${j.ranks[0]}`:`轉職為${j.ranks[0]}（${CHANGE_FEE} 金）`,value:'join',note:j.gather||j.free?'不用推薦信':j.quiz?'要先答對問題':`要${ITEMS[j.letter]?.name||'推薦信'}`});

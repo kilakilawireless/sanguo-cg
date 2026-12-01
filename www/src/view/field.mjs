@@ -175,9 +175,10 @@ export function showField({paused=false,resume='walk'}={}){
   const again=p.flags[pl.flag]&&pl.reward?`${pl.name}已經平定過了，打贏不會再給${ITEMS[pl.reward].name}。`:'';
   if(w.length&&!await ask(`${again}${w.join('、')}。頭目比一般的怪強很多，輸了會被抬回城裡，確定要挑戰嗎？`,'挑戰'))return;
   const res=await battle(pl.boss.group,{boss:true});if(res!=='win'){if(res)showField();return;}
-  const first=!p.flags[pl.flag];p.flags[pl.flag]=true;if(first&&pl.reward)P.addItem(p,pl.reward);p.dungeon=null;save();go.map();
-  // 重打頭目不會再給晉級道具；後面附這趟總結（第 213 輪）
-  toast((first&&pl.reward?`得到${ITEMS[pl.reward].name}！`:`${pl.name}平定了！`)+(trip.n?tripSum():''),4000);
+  const first=!p.flags[pl.flag],locked=PLACE_ORDER.filter(id=>lockReason(p,id));p.flags[pl.flag]=true;if(first&&pl.reward)P.addItem(p,pl.reward);p.dungeon=null;save();go.map();
+  // 重打頭目不會再給晉級道具；後面附這趟總結（第 213 輪）；第一次平定寫打開了哪些地方，還差條件的也寫（第 264 輪）
+  const opened=first?locked.filter(id=>PLACES[id].needFlag===pl.flag).map(id=>(r=>r?`${PLACES[id].name}（${r}）`:PLACES[id].name)(lockReason(p,id))):[];
+  toast((first&&pl.reward?`得到${ITEMS[pl.reward].name}！`:`${pl.name}平定了！`)+(opened.length?`通往${opened.join('、')}的路打開了。`:'')+(trip.n?tripSum():''),4500);
  }
  let lastDraw=0;
  function frame(now){

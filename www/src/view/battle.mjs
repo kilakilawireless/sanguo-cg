@@ -17,6 +17,8 @@ import {captureRate,petGainExp,petLearnLv,gradeSum,petStats} from '../core/pet.m
 import {makeRng} from '../core/rng.mjs';
 import {OFFICERS} from '../data/officers.mjs';
 import {QUESTS} from '../data/quests.mjs';
+import {PLACES,PLACE_ORDER} from '../data/places.mjs';
+import {lockReason} from './field.mjs';
 import {injuryOf} from '../core/injury.mjs';
 import {expFor,MAX_LEVEL} from '../core/stats.mjs';
 import {escapeRate,elemMod,raceMod} from '../core/combat.mjs';
@@ -275,6 +277,8 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    lines.push(`經驗 +${r.exp}`+(ex.length?`（${ex.join('、')}）`:'')+left);
    // 升級那行之前被上面行尾的註解吃掉了，一直沒顯示；補回來並寫身上共有幾點沒配（第 195 輪）
    if(ups.length)lines.push(`升到 ${p.lv} 級！得到 ${ups.length*4} 點可以分配${p.freeBp>ups.length*4?`（共 ${p.freeBp} 點沒配）`:''}，在狀態裡加點。`);
+   // 升級後剛好到了某個地方要的等級又沒別的限制：寫現在可以去了（第 263 輪）
+   if(ups.length){const lv0=p.lv-ups.length,open=PLACE_ORDER.filter(id=>PLACES[id].needLv>lv0&&PLACES[id].needLv<=p.lv&&!lockReason(p,id)).map(id=>PLACES[id].name);if(open.length)lines.push(`現在可以去${open.join('、')}了。`);}
    // 交材料的委託：撿到要的東西也寫進度（湊齊的照舊由 newlyReady 提示；第 189 輪）
    const qi=Object.keys(QUESTS).filter(id=>QUESTS[id].need.item&&P.questOf(p,id)?.state==='active').map(id=>[id,P.questProgress(p,id)]);
    const qr=P.itemQuestsReady(p),gotIds=[],lostIds=[];for(const id of r.items)(P.addItem(p,id)?gotIds:lostIds).push(id);

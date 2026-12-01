@@ -7,6 +7,7 @@ import {PLACES,PLACE_ORDER,ROADS,TOWNS} from '../data/places.mjs';
 import {ITEMS,sellPrice} from '../data/items.mjs';
 import {MONSTERS} from '../data/monsters.mjs';
 import {elemMod,raceMod} from '../core/combat.mjs';
+import {injuryOf} from '../core/injury.mjs';
 import {ELEMS,ELEM_NAMES} from '../core/stats.mjs';
 import {SKILLS,SKILL_EXP} from '../data/skills.mjs';
 import {QUESTS,QUEST_ORDER} from '../data/quests.mjs';
@@ -40,9 +41,11 @@ export function showMap(){
  const seen=id=>!PLACES[id].needFlag||p.flags[PLACES[id].needFlag];
  const svg=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${ROADS.filter(r=>r.every(seen)).map(([a,b])=>`<line x1="${PLACES[a].x*100}" y1="${PLACES[a].y*100}" x2="${PLACES[b].x*100}" y2="${PLACES[b].y*100}" stroke="rgba(214,168,74,.45)" stroke-width=".6" stroke-dasharray="2 1.5"/>`).join('')}</svg>`;
  // 有頭目還沒平定的地方小字標「有頭目」（第 232 輪）
+ // 有人受傷或最低生命不到五成：城鎮節點標一下，城裡都有醫院（第 262 輪）
+ const ct=P.careTargets(p),inj=ct.filter(x=>injuryOf(x.o.inj)).length,lo=Math.floor(Math.min(...ct.map(x=>x.o.hp/x.max))*100),care=inj?`${inj} 人受傷，回城治`:lo<50?`最低生命 ${lo}%，回城補`:'';
  const nodes=PLACE_ORDER.filter(seen).map(id=>{const pl=PLACES[id],lock=lockReason(p,id);
   const town=TOWNS.includes(id);return h('button',{class:'node'+(town?' primary':''),style:{left:pl.x*100+'%',top:pl.y*100+'%'},disabled:!!lock,onclick:()=>town?go.town(id):enter(id)},
-   pl.name,h('small',{},lock||(pl.lv?`Lv${pl.lv[0]}～${pl.lv[1]}`+(pl.flag&&p.flags[pl.flag]?'・已平定':pl.boss&&pl.flag?'・有頭目':''):'城鎮')),!lock&&pl.lv?fitTag(p.lv,pl.lv):null,!lock&&pl.gather?gatherTag(p,pl):null,!lock&&(q=>q.length?h('small',{class:'quest'},`委託：${QUESTS[q[0]].name}${q.length>1?`+${q.length-1}`:''}`):null)(questHere(p,id)));});
+   pl.name,h('small',{},lock||(pl.lv?`Lv${pl.lv[0]}～${pl.lv[1]}`+(pl.flag&&p.flags[pl.flag]?'・已平定':pl.boss&&pl.flag?'・有頭目':''):'城鎮')),!lock&&pl.lv?fitTag(p.lv,pl.lv):null,!lock&&pl.gather?gatherTag(p,pl):null,!lock&&(q=>q.length?h('small',{class:'quest'},`委託：${QUESTS[q[0]].name}${q.length>1?`+${q.length-1}`:''}`):null)(questHere(p,id)),town&&care?h('small',{class:'quest'},care):null);});
  go.refresh=showMap;mount(h('div',{class:'screen bg',style:{'--bg':'url(./assets/scenes/snow.webp)'}},hud(statusButton(p,t=>openStatus(t,showMap)),potButton(p,()=>openStatus('bag',showMap))),
   h('div',{class:'place-title'},h('h2',{},'法蘭王國'),h('span',{class:'small muted'},'點地名直接前往。')),
   h('div',{class:'map',html:svg},...nodes)));

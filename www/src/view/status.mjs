@@ -68,7 +68,9 @@ export function statusButton(p,open){const u=gearUpgrades(p).length;return h('bu
 // 藥只剩 2 個以下就標紅（第 242 輪）
 export function potButton(p,onclick){const n=p.bag.filter(x=>ITEMS[x.id].kind==='use'&&(ITEMS[x.id].hp||ITEMS[x.id].mp)).reduce((a,x)=>a+x.n,0);
  const pct=Math.floor(Math.min(...careTargets(p).map(x=>x.o.hp/x.max))*100);
- return h('button',{class:n>2?'':'red',onclick},`藥 ${n}`,pct<100?h('small',{style:{color:pct<30?'#ff8a7a':pct<60?'#ffd27a':''}},` 最低 ${pct}%`):null);}
+ // 主角魔力不夠放最便宜的戰鬥技能時也寫一下（第 261 輪）
+ const c=p.skills.filter(s=>['phys','magic','heal','status'].includes(SKILLS[s.id].kind)&&useLv(p,s.id)>0).map(s=>SKILLS[s.id].mp(useLv(p,s.id))),dry=c.length&&p.mp<Math.min(...c);
+ return h('button',{class:n>2?'':'red',onclick},`藥 ${n}`,pct<100?h('small',{style:{color:pct<30?'#ff8a7a':pct<60?'#ffd27a':''}},` 最低 ${pct}%`):null,dry?h('small',{style:{color:'#7ab8ff'}},' 沒魔'):null);}
 export function openStatus(tab='stat',onChange){
  let cur=tab;
  const m=modal('狀態',(refresh)=>{

@@ -192,13 +192,15 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    const v=Math.round(elemMod(sk?.kind==='magic'&&sk.elem?{[sk.elem]:10}:a.elem,u.elem)+raceMod(a.race,u.race));return v?`（相剋${v>0?'有利 +':'不利 '}${v}%）`:'';};
   // 寵物滿了捕捉鈕寫「（寵物滿）」，不然灰掉看不出原因（第 258 輪）
   // 第一個指令還沒下時有「照上回合」：整回合照上回合的指令打（同自動戰鬥那套；第 270 輪）
+  // 按鈕上寫上回合主角做了什麼（第 271 輪）
+  const cmdName=c=>c.kind==='skill'&&SKILLS[c.skill]?`${SKILLS[c.skill].name}${c.lv?` Lv${c.lv}`:''}`:c.kind==='item'&&ITEMS[c.item]?ITEMS[c.item].name:c.kind==='defend'?'防禦':'攻擊';
   function drawCmd(){
    if(phase!=='cmd'){cmd.replaceChildren(h('div',{class:'hint'},over?'':'……'));return;}
    const sl=slots(),i=cmds.length,who=sl[i],m=U(who),isPet=who==='pet';
    if(target){cmd.replaceChildren(h('div',{class:'hint'},target.hint),h('div',{class:'list'},...target.list.map(u=>h('button',{onclick:()=>pick(u.uid)},`${nm(u)}${u.side==='ally'?` ${u.hp}/${u.maxHp}`:` Lv${u.lv}${u.hp<=u.maxHp*.3?'・快倒了':''}`}${target.c.kind==='capture'?`（${captureRate(me(),u)}%${(n=>n?`・已有 ${n} 隻`:'')(p.pets.filter(x=>x.mon===u.mon).length)}）`:''}${target.c.kind==='item'?itemGain(u,target.c.item):''}${target.c.kind==='skill'&&SKILLS[target.c.skill].kind==='heal'?healGain(u,target.c):''}${u.side==='enemy'?modTag(m,u,target.c):''}`)),h('button',{onclick:()=>{target=null;drawCmd();}},'取消')));return;}
    cmd.replaceChildren(h('div',{class:'row'},h('span',{class:'hint grow'},isPet?`寵物 ${m.name} 的行動`:sl.filter(x=>x==='p').length>1?`${m.name} 第 ${i+1}／2 次行動`:`${m.name} 的行動`,
      // 還沒抓過寵物：提醒可以抓（原作人人帶寵物，後面的頭目也是照帶寵物調的）
-     !isPet&&!p.pets.length&&p.lv>=4&&b.captureRoom?h('span',{class:'small muted'},'　沒有寵物？把怪打到殘血再按「捕捉」'):null),i?h('button',{class:'small',onclick:()=>{cmds.pop();drawCmd();}},'重選上一個'):p.lastCmds?.length?h('button',{class:'small',onclick:autoCommands},'照上回合'):null),
+     !isPet&&!p.pets.length&&p.lv>=4&&b.captureRoom?h('span',{class:'small muted'},'　沒有寵物？把怪打到殘血再按「捕捉」'):null),i?h('button',{class:'small',onclick:()=>{cmds.pop();drawCmd();}},'重選上一個'):p.lastCmds?.length?h('button',{class:'small',onclick:autoCommands},`照上回合（${[...new Set(p.lastCmds.filter(c=>c.actor==='p').map(cmdName))].join('＋')||'攻擊'}）`):null),
     isPet?h('div',{class:'btns pet'},
      h('button',{class:'primary',onclick:()=>askTarget({kind:'attack'},'enemy')},'攻擊'),
      h('button',{disabled:!m.skills.length,onclick:skillMenu},'技能'),

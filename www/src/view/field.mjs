@@ -44,10 +44,12 @@ export function showMap(){
  // 有人受傷或最低生命不到五成：城鎮節點標一下，城裡都有醫院（第 262 輪）
  const ct=P.careTargets(p),inj=ct.filter(x=>injuryOf(x.o.inj)).length,lo=Math.floor(Math.min(...ct.map(x=>x.o.hp/x.max))*100),care=inj?`${inj} 人受傷，回城治`:lo<50?`最低生命 ${lo}%，回城補`:'';
  // 道具欄只剩 2 格以下：城鎮節點也標（第 268 輪）
+ // 這座城有委託做完可以回報：城鎮節點也標（第 269 輪）
+ const rep=t=>QUEST_ORDER.filter(q=>QUESTS[q].town===t&&P.questOf(p,q)?.state==='active'&&P.questProgress(p,q)>=QUESTS[q].need.n).length;
  const full=p.bag.length>=P.BAG_SIZE-2?`道具欄 ${p.bag.length}/${P.BAG_SIZE}，回城賣`:'';
  const nodes=PLACE_ORDER.filter(seen).map(id=>{const pl=PLACES[id],lock=lockReason(p,id);
   const town=TOWNS.includes(id);return h('button',{class:'node'+(town?' primary':''),style:{left:pl.x*100+'%',top:pl.y*100+'%'},disabled:!!lock,onclick:()=>town?go.town(id):enter(id)},
-   pl.name,h('small',{},lock||(pl.lv?`Lv${pl.lv[0]}～${pl.lv[1]}`+(pl.flag&&p.flags[pl.flag]?'・已平定':pl.boss&&pl.flag?'・有頭目':''):'城鎮')),!lock&&pl.lv?fitTag(p.lv,pl.lv):null,!lock&&pl.gather?gatherTag(p,pl):null,!lock&&(q=>q.length?h('small',{class:'quest'},`委託：${QUESTS[q[0]].name}${q.length>1?`+${q.length-1}`:''}`):null)(questHere(p,id)),town&&care?h('small',{class:'quest'},care):null,town&&full?h('small',{class:'quest'},full):null);});
+   pl.name,h('small',{},lock||(pl.lv?`Lv${pl.lv[0]}～${pl.lv[1]}`+(pl.flag&&p.flags[pl.flag]?'・已平定':pl.boss&&pl.flag?'・有頭目':''):'城鎮')),!lock&&pl.lv?fitTag(p.lv,pl.lv):null,!lock&&pl.gather?gatherTag(p,pl):null,!lock&&(q=>q.length?h('small',{class:'quest'},`委託：${QUESTS[q[0]].name}${q.length>1?`+${q.length-1}`:''}`):null)(questHere(p,id)),town&&care?h('small',{class:'quest'},care):null,town&&full?h('small',{class:'quest'},full):null,town&&rep(id)?h('small',{class:'quest'},`${rep(id)} 個委託可回報`):null);});
  go.refresh=showMap;mount(h('div',{class:'screen bg',style:{'--bg':'url(./assets/scenes/snow.webp)'}},hud(statusButton(p,t=>openStatus(t,showMap)),potButton(p,()=>openStatus('bag',showMap))),
   h('div',{class:'place-title'},h('h2',{},'法蘭王國'),h('span',{class:'small muted'},'點地名直接前往。')),
   h('div',{class:'map',html:svg},...nodes)));

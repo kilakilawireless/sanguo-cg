@@ -20,12 +20,14 @@ import {QUESTS} from '../data/quests.mjs';
 import {PLACES,PLACE_ORDER} from '../data/places.mjs';
 import {lockReason} from './field.mjs';
 import {injuryOf} from '../core/injury.mjs';
-import {expFor,MAX_LEVEL} from '../core/stats.mjs';
+import {expFor,MAX_LEVEL,ELEMS,ELEM_NAMES} from '../core/stats.mjs';
 import {escapeRate,elemMod,raceMod} from '../core/combat.mjs';
 
 const ELEM_COLOR={earth:'#c9a25a',water:'#5fb4ff',fire:'#ff7a3a',wind:'#8ee08a'};
 const ST_MARK={poison:['毒','#9b5de5'],sleep:['睡','#5fb4ff'],stone:['石','#9a9a9a'],confuse:['亂','#ff8a3a'],drunk:['醉','#e85a8a'],forget:['忘','#c9a25a']};
 let vbank=null;
+// 敵人頭上標屬性：只寫有的，多的排前面
+const elTag=u=>{const e=u.elem||{},ks=ELEMS.filter(k=>e[k]>0).sort((a,b)=>e[b]-e[a]);return ks.length?' '+ks.map(k=>ELEM_NAMES[k]).join(''):'';};
 
 export function showBattle({enemies,canEscape=true,scene='forest'}){
  vbank||=createVfxBank();
@@ -107,8 +109,8 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
     // 橫向畫面一排五個人上下只隔 74，名字畫在腳下會落到下一個人頭上、看錯是誰（第 4 輪）：改畫在身體外側（敵人左邊、我方右邊）；直向畫面照舊畫在腳下
     const side=!portrait,ex=u.h*.32,ay=v.hy-u.h*.3;
     // 直向畫面敵人左右只隔 76，「名字 Lv」一行會跟隔壁黏在一起（第 65 輪）：拆成兩行（名字、等級）
-    if(u.side==='enemy'){if(side){ctx.font=fs(12);const t=`${nm(u)} Lv${u.lv}`;ctx.textAlign='right';ctx.strokeText(t,v.hx-ex,ay);ctx.fillStyle='#ffd9a0';ctx.fillText(t,v.hx-ex,ay);}
-     else for(const [font,t,dy] of [[fs(12),nm(u),18],[fs(10),`Lv${u.lv}`,31]]){ctx.font=font;const lx=clampX(t,v.hx),ly=v.hy+dy;ctx.strokeText(t,lx,ly);ctx.fillStyle='#ffd9a0';ctx.fillText(t,lx,ly);}}
+    if(u.side==='enemy'){if(side){ctx.font=fs(12);const t=`${nm(u)} Lv${u.lv}${elTag(u)}`;ctx.textAlign='right';ctx.strokeText(t,v.hx-ex,ay);ctx.fillStyle='#ffd9a0';ctx.fillText(t,v.hx-ex,ay);}
+     else for(const [font,t,dy] of [[fs(12),nm(u),18],[fs(10),`Lv${u.lv}${elTag(u)}`,31]]){ctx.font=font;const lx=clampX(t,v.hx),ly=v.hy+dy;ctx.strokeText(t,lx,ly);ctx.fillStyle='#ffd9a0';ctx.fillText(t,lx,ly);}}
     else{const bw=72,bx=side?v.hx+ex:v.hx-bw/2,by=side?ay-14:v.hy+6;ctx.fillStyle='#000b';ctx.fillRect(bx,by,bw,11);ctx.fillStyle='#c8463a';ctx.fillRect(bx+1,by+1,(bw-2)*v.hp/u.maxHp,4);ctx.fillStyle='#4f9ee8';ctx.fillRect(bx+1,by+6,(bw-2)*v.mp/Math.max(1,u.maxMp),4);
      // 直向畫面隊友左右只隔 80，名字和數字擺一行會疊在一起：拆成兩行（名字、生命/魔力）
      const col=u.kind==='player'?'#bfe6ff':'#d8f0c8',lines=portrait?[[fs(12),u.name,30],[fs(10),`${v.hp}/${v.mp}`,42]]:[[fs(12),`${u.name} ${v.hp}/${v.mp}`,0]];

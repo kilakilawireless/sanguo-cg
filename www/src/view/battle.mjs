@@ -277,9 +277,9 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    const r=rewards(b,p),lines=[],pc0=P.promoteCheck(p).ok;
    const ups=P.gainExp(p,r.exp),po0=P.petOutOf(p);G.last={p:r.exp,pet:po0?{[po0.uid]:r.petExp}:{},off:r.officerExp||{},skill:r.skillGain||{}};const ex=[...(po0&&r.petExp?[`${po0.name} +${r.petExp}`]:[]),...Object.entries(r.officerExp||{}).filter(([id,n])=>n&&p.officers[id]).map(([id,n])=>`${OFFICERS[id].name} +${n}`)];
    // 寵物（第 135 輪）、傭兵（第 136 輪）這場拿多少也寫
-   // 主角離下一級還差多少、照這場的經驗大約再幾場（第 209 輪）
+   // 主角離下一級還差多少、照這場的經驗大約再幾場（第 209 輪）；後面寫這場打了幾回合（第 273 輪）
    const need=expFor(p.lv+1)-p.exp,left=r.exp>0&&need>0&&p.lv<MAX_LEVEL?`，還差 ${need} 升 Lv${p.lv+1}（照這場約 ${Math.ceil(need/r.exp)} 場）`:'';
-   lines.push(`經驗 +${r.exp}`+(ex.length?`（${ex.join('、')}）`:'')+left);
+   lines.push(`經驗 +${r.exp}`+(ex.length?`（${ex.join('、')}）`:'')+left+`。這場打了 ${b.round} 回合`);
    // 升級那行之前被上面行尾的註解吃掉了，一直沒顯示；補回來並寫身上共有幾點沒配（第 195 輪）
    if(ups.length)lines.push(`升到 ${p.lv} 級！得到 ${ups.length*4} 點可以分配${p.freeBp>ups.length*4?`（共 ${p.freeBp} 點沒配）`:''}，在狀態裡加點。`);
    // 升級後剛好到了某個地方要的等級又沒別的限制：寫現在可以去了（第 263 輪）

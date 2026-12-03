@@ -193,6 +193,8 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
   // 寵物滿了捕捉鈕寫「（寵物滿）」，不然灰掉看不出原因（第 258 輪）
   // 第一個指令還沒下時有「照上回合」：整回合照上回合的指令打（同自動戰鬥那套；第 270 輪）
   // 按鈕上寫上回合主角做了什麼（第 271 輪）
+  // 上回合的招有誰魔力不夠放了：按鈕標紅（核心會改成普攻；第 272 輪）
+  const lastDry=()=>(p.lastCmds||[]).some(c=>{const u=U(c.actor),d=SKILLS[c.skill];if(c.kind!=='skill'||!u||!d)return false;const L=c.lv||u.skills.find(s=>s.id===c.skill)?.lv||1;return u.mp<d.mp(L);});
   const cmdName=c=>c.kind==='skill'&&SKILLS[c.skill]?`${SKILLS[c.skill].name}${c.lv?` Lv${c.lv}`:''}`:c.kind==='item'&&ITEMS[c.item]?ITEMS[c.item].name:c.kind==='defend'?'防禦':'攻擊';
   function drawCmd(){
    if(phase!=='cmd'){cmd.replaceChildren(h('div',{class:'hint'},over?'':'……'));return;}
@@ -200,7 +202,7 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    if(target){cmd.replaceChildren(h('div',{class:'hint'},target.hint),h('div',{class:'list'},...target.list.map(u=>h('button',{onclick:()=>pick(u.uid)},`${nm(u)}${u.side==='ally'?` ${u.hp}/${u.maxHp}`:` Lv${u.lv}${u.hp<=u.maxHp*.3?'・快倒了':''}`}${target.c.kind==='capture'?`（${captureRate(me(),u)}%${(n=>n?`・已有 ${n} 隻`:'')(p.pets.filter(x=>x.mon===u.mon).length)}）`:''}${target.c.kind==='item'?itemGain(u,target.c.item):''}${target.c.kind==='skill'&&SKILLS[target.c.skill].kind==='heal'?healGain(u,target.c):''}${u.side==='enemy'?modTag(m,u,target.c):''}`)),h('button',{onclick:()=>{target=null;drawCmd();}},'取消')));return;}
    cmd.replaceChildren(h('div',{class:'row'},h('span',{class:'hint grow'},isPet?`寵物 ${m.name} 的行動`:sl.filter(x=>x==='p').length>1?`${m.name} 第 ${i+1}／2 次行動`:`${m.name} 的行動`,
      // 還沒抓過寵物：提醒可以抓（原作人人帶寵物，後面的頭目也是照帶寵物調的）
-     !isPet&&!p.pets.length&&p.lv>=4&&b.captureRoom?h('span',{class:'small muted'},'　沒有寵物？把怪打到殘血再按「捕捉」'):null),i?h('button',{class:'small',onclick:()=>{cmds.pop();drawCmd();}},'重選上一個'):p.lastCmds?.length?h('button',{class:'small',onclick:autoCommands},`照上回合（${[...new Set(p.lastCmds.filter(c=>c.actor==='p').map(cmdName))].join('＋')||'攻擊'}）`):null),
+     !isPet&&!p.pets.length&&p.lv>=4&&b.captureRoom?h('span',{class:'small muted'},'　沒有寵物？把怪打到殘血再按「捕捉」'):null),i?h('button',{class:'small',onclick:()=>{cmds.pop();drawCmd();}},'重選上一個'):p.lastCmds?.length?h('button',{class:'small'+(lastDry()?' red':''),title:lastDry()?'魔力不夠的招會改成普攻':null,onclick:autoCommands},`照上回合（${[...new Set(p.lastCmds.filter(c=>c.actor==='p').map(cmdName))].join('＋')||'攻擊'}）`):null),
     isPet?h('div',{class:'btns pet'},
      h('button',{class:'primary',onclick:()=>askTarget({kind:'attack'},'enemy')},'攻擊'),
      h('button',{disabled:!m.skills.length,onclick:skillMenu},'技能'),

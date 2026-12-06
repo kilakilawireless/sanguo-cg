@@ -64,8 +64,9 @@ const restLeft=(p,v)=>{const t=P.careTargets(p).map(x=>[x,v==='hp'?0:mpMaxOf(p,x
 // 隊裡有人生命不到一半就出城：先問一次，可以直接進醫院（第 171／172 輪）
 // 主角魔力不夠放兩次最便宜的戰鬥技能也問（第 259 輪）
 const lowMp=p=>{const c=p.skills.filter(s=>['phys','magic','heal','status'].includes(SKILLS[s.id].kind)&&P.useLv(p,s.id)>0).map(s=>SKILLS[s.id].mp(P.useLv(p,s.id)));if(!c.length)return null;const m=Math.min(...c);return p.mp<m*2?{m,mp:p.mp}:null;};
-async function leaveTown(redraw){const p=G.p,lo=lowHp(p),lm=lowMp(p),cl=(TOWN_FAC[p.place]||FAC).find(x=>x.id==='clinic');
- if(lo<50||lm){const r=await choose('確認',[...(cl?[{label:'去醫院',value:'clinic'}]:[]),{label:'直接出城',value:'go'},{label:'取消',value:false}],{text:[lo<50?`隊裡最低生命只剩 ${lo}%。`:'',lm?`你的魔力只剩 ${lm.mp}，最便宜的招要 ${lm.m}，放不了兩次。`:'','外面的怪會一直打過來，要不要先去醫院？'].join('')});
+async function leaveTown(redraw){const p=G.p,lo=lowHp(p),lm=lowMp(p),hu=hurt(p),cl=(TOWN_FAC[p.place]||FAC).find(x=>x.id==='clinic');
+ // 有人受傷也問（第 283 輪）
+ if(lo<50||lm||hu){const r=await choose('確認',[...(cl?[{label:'去醫院',value:'clinic'}]:[]),{label:'直接出城',value:'go'},{label:'取消',value:false}],{text:[lo<50?`隊裡最低生命只剩 ${lo}%。`:'',lm?`你的魔力只剩 ${lm.mp}，最便宜的招要 ${lm.m}，放不了兩次。`:'',hu?`隊裡有 ${hu} 人受了傷，能力變低。`:'','外面的怪會一直打過來，要不要先去醫院？'].join('')});
   if(r==='clinic')return visit(cl,redraw);if(r!=='go')return;}
  go.map();}
 const lowHp=p=>Math.floor(Math.min(...P.careTargets(p).map(x=>x.o.hp/x.max))*100);

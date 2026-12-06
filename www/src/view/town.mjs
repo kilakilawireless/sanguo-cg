@@ -3,7 +3,7 @@ import {h,mount,spriteCanvas,talk,toast,choose,modal,ask} from './ui.mjs';
 import {G,go,save,hud,repTitle} from '../game.mjs';
 import {openStatus,itemLine,vsWorn,potButton,statusButton} from './status.mjs';
 import * as P from '../core/player.mjs';
-import {JOBS,COMBAT_JOBS,GATHER_JOBS,CRAFT_JOBS,MEDIC_JOBS,CHANGE_FEE,PROMOTE_FEE,RANK_SKILL} from '../data/jobs.mjs';
+import {JOBS,COMBAT_JOBS,GATHER_JOBS,CRAFT_JOBS,MEDIC_JOBS,CHANGE_FEE,PROMOTE_FEE,RANK_SKILL,skillCap} from '../data/jobs.mjs';
 import {SKILLS,SKILL_SLOTS,SKILL_EXP} from '../data/skills.mjs';
 import {ITEMS,SHOPS,SLOTS,sellPrice,WEAPON_TYPE_NAMES} from '../data/items.mjs';
 import {OFFICERS,OFFICER_ORDER,PARTY_MAX} from '../data/officers.mjs';
@@ -201,7 +201,9 @@ async function mentor(f,redraw){
  if(v==='promote'){
   const c=P.promoteCheck(p);
   if(!c.rows.length)return say(f,c.msg);
-  const go2=await choose('晉級',[{label:`晉級為${c.name}`,value:'ok',disabled:!c.ok}],{text:h('div',{},...c.rows.map(([n,ok,now])=>h('div',{class:ok?'green':'red'},`${ok?'✓':'✗'} ${n}（${now}）`)))});
+  const go2=await choose('晉級',[{label:`晉級為${c.name}`,value:'ok',disabled:!c.ok}],{text:h('div',{},...c.rows.map(([n,ok,now])=>h('div',{class:ok?'green':'red'},`${ok?'✓':'✗'} ${n}（${now}）`)),
+   // 晉級後學過的技能上限變多少（第 286 輪）
+   (u=>u.length?h('div',{class:'small muted'},`晉級後上限：${u.join('、')}`):null)(p.skills.map(s=>[s.id,P.capOf(p,s.id),skillCap(p.job,p.rank+1,s.id)]).filter(([,a,b])=>b>a).map(([id,a,b])=>`${SKILLS[id].name} ${a}→${b}`)))});
   if(go2)return done(P.promote(p));
   return;
  }

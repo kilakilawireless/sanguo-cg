@@ -98,7 +98,8 @@ const cvOf=p=>p.bag.filter(x=>ITEMS[x.id].kind==='crystal').reduce((t,x)=>t+sell
 const tripText=()=>`這趟打贏 ${trip.n} 場，經驗 +${trip.exp}${trip.n>1?`（每場約 ${Math.round(trip.exp/trip.n)}）`:''}`;
 // 離開、被抬回城時的總結（第 212 輪：被打倒也寫）
 const tripSum=()=>tripText()+(trip.cv?`，撿到的魔石值 ${trip.cv} 金`:'')+'。';
-const haulText=()=>Object.entries(haul.got).map(([i,n])=>`${ITEMS[i].name} ×${n}`).join('、');
+// 後面寫這次採到的賣得多少（第 291 輪）
+const haulText=()=>{const e=Object.entries(haul.got),g=e.reduce((t,[i,n])=>t+sellPrice(i)*n,0);return e.length?e.map(([i,n])=>`${ITEMS[i].name} ×${n}`).join('、')+(g?`（可賣 ${g} 金）`:''):'';};
 export function showField({paused=false,resume='walk'}={}){
  const p=G.p,d=p.dungeon,pl=PLACES[d.place];
  if(trip.d!==d)trip={d,n:0,exp:0,cv:0};

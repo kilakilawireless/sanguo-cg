@@ -204,7 +204,8 @@ async function mentor(f,redraw){
   const go2=await choose('晉級',[{label:`晉級為${c.name}`,value:'ok',disabled:!c.ok}],{text:h('div',{},...c.rows.map(([n,ok,now])=>h('div',{class:ok?'green':'red'},`${ok?'✓':'✗'} ${n}（${now}）`)),
    // 晉級後學過的技能上限變多少（第 286 輪）
    (u=>u.length?h('div',{class:'small muted'},`晉級後上限：${u.join('、')}`):null)(p.skills.map(s=>[s.id,P.capOf(p,s.id),skillCap(p.job,p.rank+1,s.id)]).filter(([,a,b])=>b>a).map(([id,a,b])=>`${SKILLS[id].name} ${a}→${b}`)))});
-  if(go2)return done(P.promote(p));
+  // 晉級成功的訊息也寫哪些技能上限變了（第 287 輪）
+  if(go2){const c0=Object.fromEntries(p.skills.map(s=>[s.id,P.capOf(p,s.id)])),r=P.promote(p),up=r.ok?p.skills.filter(s=>P.capOf(p,s.id)>c0[s.id]).map(s=>`${SKILLS[s.id].name} ${c0[s.id]}→${P.capOf(p,s.id)}`):[];if(up.length)r.msg+=`技能上限提高了：${up.join('、')}。`;return done(r);}
   return;
  }
  if(v==='chat')return say(f,CHAT[f.job]||(j.craft?`「${j.name}靠${SKILLS[j.main[0]].name}吃飯。技能等級越高，做得出越好的裝備；材料去野外採，或跟採集的人買。」`:'「好好修行。」'));

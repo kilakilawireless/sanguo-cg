@@ -91,18 +91,18 @@ function tileOf(scene,img){
 // 這一輪採集採到了什麼（遇敵打完回來接著算；換地方或重新按採集才歸零，第 105 輪）
 let haul={key:'',got:{}};
 // 這趟出城打了幾場、拿了多少經驗（同一個 p.dungeon 物件算一趟，第 128 輪）
-let trip={d:null,n:0,exp:0,cv:0};
+let trip={d:null,n:0,exp:0,cv:0,g:0};
 // 身上魔石值多少錢：這趟撿了多少，離開時一起寫（第 211 輪）
 const cvOf=p=>p.bag.filter(x=>ITEMS[x.id].kind==='crystal').reduce((t,x)=>t+sellPrice(x.id)*x.n,0);
 // 平均每場拿多少經驗，好比較哪裡練得快（第 210 輪）
 const tripText=()=>`這趟打贏 ${trip.n} 場，經驗 +${trip.exp}${trip.n>1?`（每場約 ${Math.round(trip.exp/trip.n)}）`:''}`;
-// 離開、被抬回城時的總結（第 212 輪：被打倒也寫）
-const tripSum=()=>tripText()+(trip.cv?`，撿到的魔石值 ${trip.cv} 金`:'')+'。';
+// 離開、被抬回城時的總結（第 212 輪：被打倒也寫）；採集到的東西值多少也寫（第 292 輪）
+const tripSum=()=>[trip.n?tripText():'',trip.cv?`撿到的魔石值 ${trip.cv} 金`:'',trip.g?`採集的東西值 ${trip.g} 金`:''].filter(Boolean).join('，')+'。';
 // 後面寫這次採到的賣得多少（第 291 輪）
 const haulText=()=>{const e=Object.entries(haul.got),g=e.reduce((t,[i,n])=>t+sellPrice(i)*n,0);return e.length?e.map(([i,n])=>`${ITEMS[i].name} ×${n}`).join('、')+(g?`（可賣 ${g} 金）`:''):'';};
 export function showField({paused=false,resume='walk'}={}){
  const p=G.p,d=p.dungeon,pl=PLACES[d.place];
- if(trip.d!==d)trip={d,n:0,exp:0,cv:0};
+ if(trip.d!==d)trip={d,n:0,exp:0,cv:0,g:0};
  const isHall=pl.hall&&d.floor===pl.hall,isBossFloor=pl.boss&&d.floor===pl.boss.at;
  let mode=isHall||paused?'stop':resume,gt=0,lastGather=-1e9,next=ENCOUNTER(),acc=0,t=0,last=performance.now(),dead=false,flash=0,shown=-1;
  const img=new Image();img.src=`./assets/scenes/${pl.scene}.webp`;
@@ -151,7 +151,7 @@ export function showField({paused=false,resume='walk'}={}){
   if(!isHall&&canGather().length)kids.push(h('button',{class:gathering()?'on':'',onclick:gatherBtn},gathering()?`停止${SKILLS[mode.slice(2)].name}${(k=>k?`（採到 ${k}）`:'')(Object.values(haul.got).reduce((a,b)=>a+b,0))}`:'採集'));
   if(!isHall)kids.push(stopBtn);
   // 洞窟離開就從 1F 重來：走深了或探索過一段先確認（第 129 輪）
-  kids.push(h('button',{onclick:async()=>{if(pl.floors&&!isHall&&(d.floor>1||d.explore>=20)){mode='stop';drawUi();if(!await ask(`現在在 ${d.floor}F、探索度 ${Math.floor(d.explore)}%。離開之後下次進來要從 1F 重新探索，確定離開嗎？`,'離開'))return;}stop();p.dungeon=null;save();go.map();if(trip.n)toast(tripSum(),3000);}},pl.floors?'離開':'回地圖'));
+  kids.push(h('button',{onclick:async()=>{if(pl.floors&&!isHall&&(d.floor>1||d.explore>=20)){mode='stop';drawUi();if(!await ask(`現在在 ${d.floor}F、探索度 ${Math.floor(d.explore)}%。離開之後下次進來要從 1F 重新探索，確定離開嗎？`,'離開'))return;}stop();p.dungeon=null;save();go.map();if(trip.n||trip.g)toast(tripSum(),3000);}},pl.floors?'離開':'回地圖'));
   bottom.replaceChildren(...kids);
  }
  // 身上還有幾瓶回復用的道具，點了直接開道具頁（第 150 輪）；隊裡生命比例最低的寫在旁邊（第 164 輪）
@@ -171,7 +171,7 @@ export function showField({paused=false,resume='walk'}={}){
   stop();const e0=p.exp,c0=cvOf(p),res=await go.battle({enemies,canEscape:!boss,scene:pl.scene});
   if(res==='win'&&trip.d===d){trip.n++;trip.exp+=p.exp-e0;trip.cv+=Math.max(0,cvOf(p)-c0);}
   // 輸給頭目時寫頭目幾級、建議練到幾級、沒帶寵物也提醒（第 237 輪）；先寫撐了幾回合、敵人還剩幾成（第 274 輪）
-  if(res==='lose'){p.dungeon=null;const s=P.stats(p);p.hp=1;p.mp=Math.min(p.mp,s.maxMp);const home=pl.home||'luoyang';save();go.town(home);await talk([[home==='changan'?'維諾亞的醫生':'醫院的護士','suxin','你被人抬回醫院了。受了傷力氣會變小，先在這裡治傷再出城吧。']]);const bl=boss&&pl.boss?.group[0][1],tip=bl?[p.lv<bl&&`頭目 Lv${bl}，建議練到 Lv${bl} 再去`,!P.petOutOf(p)&&'帶寵物出戰勝率高很多'].filter(Boolean).join('，'):'';const ll=G.lastLoss?`撐了 ${G.lastLoss.round} 回合，打出 ${G.lastLoss.out||0} 傷害，敵人還剩 ${G.lastLoss.left}% 生命。`:'';G.lastLoss=null;if(trip.n||tip||ll)toast(ll+(tip?tip+'。':'')+(trip.n?tripSum():''),tip?4500:3500);return null;}
+  if(res==='lose'){p.dungeon=null;const s=P.stats(p);p.hp=1;p.mp=Math.min(p.mp,s.maxMp);const home=pl.home||'luoyang';save();go.town(home);await talk([[home==='changan'?'維諾亞的醫生':'醫院的護士','suxin','你被人抬回醫院了。受了傷力氣會變小，先在這裡治傷再出城吧。']]);const bl=boss&&pl.boss?.group[0][1],tip=bl?[p.lv<bl&&`頭目 Lv${bl}，建議練到 Lv${bl} 再去`,!P.petOutOf(p)&&'帶寵物出戰勝率高很多'].filter(Boolean).join('，'):'';const ll=G.lastLoss?`撐了 ${G.lastLoss.round} 回合，打出 ${G.lastLoss.out||0} 傷害，敵人還剩 ${G.lastLoss.left}% 生命。`:'';G.lastLoss=null;if(trip.n||trip.g||tip||ll)toast(ll+(tip?tip+'。':'')+(trip.n||trip.g?tripSum():''),tip?4500:3500);return null;}
   return res;
  }
  async function fightBoss(){
@@ -186,7 +186,7 @@ export function showField({paused=false,resume='walk'}={}){
   const first=!p.flags[pl.flag],locked=PLACE_ORDER.filter(id=>lockReason(p,id));p.flags[pl.flag]=true;if(first&&pl.reward)P.addItem(p,pl.reward);p.dungeon=null;save();go.map();
   // 重打頭目不會再給晉級道具；後面附這趟總結（第 213 輪）；第一次平定寫打開了哪些地方，還差條件的也寫（第 264 輪）
   const opened=first?locked.filter(id=>PLACES[id].needFlag===pl.flag).map(id=>(r=>r?`${PLACES[id].name}（${r}）`:PLACES[id].name)(lockReason(p,id))):[];
-  toast((first&&pl.reward?`得到${ITEMS[pl.reward].name}！`:`${pl.name}平定了！`)+(opened.length?`通往${opened.join('、')}的路打開了。`:'')+(trip.n?tripSum():''),4500);
+  toast((first&&pl.reward?`得到${ITEMS[pl.reward].name}！`:`${pl.name}平定了！`)+(opened.length?`通往${opened.join('、')}的路打開了。`:'')+(trip.n||trip.g?tripSum():''),4500);
  }
  let lastDraw=0;
  function frame(now){
@@ -194,7 +194,7 @@ export function showField({paused=false,resume='walk'}={}){
   // 停下來（或在大廳）時只剩待機動作：一秒重畫 20 次就夠（第 12 輪）
   if(mode==='stop'&&!flash&&now-lastDraw<48){last=now;requestAnimationFrame(frame);return;}lastDraw=now;
   const dt=Math.min(.1,(now-last)/1000);last=now;
-  if(gathering()&&!flash){acc+=dt;gt+=dt;if(gt>=GATHER_SEC){gt=0;lastGather=now;const qr=P.itemQuestsReady(p),pc=P.promoteCheck(p).ok,r=P.gather(p,pl.gather,mode.slice(2)),qd=[...P.newlyReady(p,qr),P.promoteNote(p,pc)].filter(Boolean);if(r.item&&haul.key===p.place+':'+mode.slice(2))haul.got[r.item]=(haul.got[r.item]||0)+1;if(r.item)(G.lastGather||={})[mode.slice(2)]=ITEMS[r.item].tier;save();toast(r.msg+(r.item&&haulText()?`（這次 ${haulText()}）`:'')+questLeft(r.item)+(qd.length?' '+qd.join(' '):''),qd.length?3500:1400);if(!r.ok)mode='stop';drawUi();}}
+  if(gathering()&&!flash){acc+=dt;gt+=dt;if(gt>=GATHER_SEC){gt=0;lastGather=now;const qr=P.itemQuestsReady(p),pc=P.promoteCheck(p).ok,r=P.gather(p,pl.gather,mode.slice(2)),qd=[...P.newlyReady(p,qr),P.promoteNote(p,pc)].filter(Boolean);if(r.item&&haul.key===p.place+':'+mode.slice(2))haul.got[r.item]=(haul.got[r.item]||0)+1;if(r.item){(G.lastGather||={})[mode.slice(2)]=ITEMS[r.item].tier;if(trip.d===d)trip.g+=sellPrice(r.item);}save();toast(r.msg+(r.item&&haulText()?`（這次 ${haulText()}）`:'')+questLeft(r.item)+(qd.length?' '+qd.join(' '):''),qd.length?3500:1400);if(!r.ok)mode='stop';drawUi();}}
   if(walking()&&!flash){t+=dt;acc+=dt;if(pl.floors&&d.explore<100){d.explore=Math.min(100,d.explore+EXPLORE_PER_SEC*dt);const e=Math.floor(d.explore);if(e!==shown){shown=e;updInfo();}if(d.explore>=100){mode='stop';save();drawUi();toast(isBossFloor?`前方有強大的氣息……${MONSTERS[pl.boss.group[0][0]]?.name||'頭目'} Lv${pl.boss.group[0][1]}${pl.boss.group.length>1?`，帶著 ${pl.boss.group.length-1} 個手下`:''}。`:'找到往下的樓梯了。');}}
    }
   if(acc>=next&&(walking()||gathering())&&!flash)flash=now;

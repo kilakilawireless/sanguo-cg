@@ -10,7 +10,7 @@ import {ITEMS,SLOTS,SLOT_NAMES,WEAPON_TYPE_NAMES,sellPrice} from '../data/items.
 const HAS_SLOT=new Set(Object.values(ITEMS).map(it=>it.slot).filter(Boolean));
 import {SKILLS,SKILL_EXP,SKILL_SLOTS,weaponOk} from '../data/skills.mjs';
 import {JOBS,gearCap} from '../data/jobs.mjs';
-import {OFFICERS} from '../data/officers.mjs';
+import {OFFICERS,PARTY_MAX} from '../data/officers.mjs';
 import {officerStats,officerUnit} from '../core/officer.mjs';
 import {partyOf,setPetOut,releasePet} from '../core/player.mjs';
 import {petStats,gradeSum,PET_MAX,petSkills,petLearnLv} from '../core/pet.mjs';
@@ -147,9 +147,10 @@ export function openStatus(tab='stat',onChange){
       // 學來的技能可以到寵物小屋升級（第 140 輪）
       (x.learned||[]).some(s=>s.lv<petLearnLv(x))?h('span',{class:'gold'},`　寵物小屋可以升到 Lv${petLearnLv(x)}`):null):null);}));
   }else if(cur==='party'){
+   // 站位那行也寫隊伍幾人（第 297 輪）
    const list=partyOf(p);
    const row=p.settings.row||'back';
-   body=h('div',{class:'col'},h('div',{class:'row'},h('span',{class:'grow'},`你的站位：${row==='front'?'前排':'後排'}`),
+   body=h('div',{class:'col'},h('div',{class:'row'},h('span',{class:'grow'},`你的站位：${row==='front'?'前排':'後排'}　隊伍 ${list.length+1}/${PARTY_MAX+1} 人`),
      h('button',{onclick:()=>{p.settings.row=row==='front'?'back':'front';done();}},row==='front'?'改站後排':'改站前排')),
     h('div',{class:'small muted'},'寵物會站在你另一排的同一個位置。強力魔法打十字範圍，站位會影響誰被波及。'),
     list.length?null:h('div',{class:'muted'},'還沒有傭兵同行。到法蘭城的酒吧招募吧。'),

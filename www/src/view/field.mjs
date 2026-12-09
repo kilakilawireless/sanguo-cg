@@ -58,12 +58,13 @@ export function showMap(){
   h('div',{class:'map',html:svg},...nodes)));
 }
 
-// 進野外時說這裡的怪多是什麼屬性、你打牠們平均加減多少（屬性＋種族，同 core/battle.mjs；第 252 輪）；下樓時說那層的（第 253 輪）
+// 進野外時說這裡會遇到哪些怪（第 301 輪）、多是什麼屬性、你打牠們平均加減多少（屬性＋種族，同 core/battle.mjs；第 252 輪）；下樓時說那層的（第 253 輪）
 function affinity(p,pl,floor=1){const list=(pl.floorMons?pl.floorMons(floor):pl.mons)||[],tot=list.reduce((a,x)=>a+x[1],0);if(!tot)return '';
  const el={};let v=0;for(const [id,w] of list){const m=MONSTERS[id];for(const k of ELEMS)el[k]=(el[k]||0)+(m.elem?.[k]||0)*w;v+=(elemMod(p.elem,m.elem)+raceMod('human',m.race))*w/tot;}
  const top=ELEMS.reduce((a,k)=>el[k]>el[a]?k:a,ELEMS[0]);v=Math.round(v);
- return `${floor>1?'這層':'這裡'}的怪多是${ELEM_NAMES[top]}屬性，你打牠們平均${v>0?'有利 +':v<0?'不利 ':'加減 '}${v}%。`;}
-function enter(id){const p=G.p;p.dungeon={place:id,floor:1,explore:0};save();go.field();const t=affinity(p,PLACES[id]);if(t)toast(t);}
+ const nm=[...new Set([...list].sort((a,b)=>b[1]-a[1]).map(x=>MONSTERS[x[0]].name))],who=nm.slice(0,4).join('、')+(nm.length>4?` 等 ${nm.length} 種`:'');
+ return `${floor>1?'這層':'這裡'}會遇到${who}，多是${ELEM_NAMES[top]}屬性，你打牠們平均${v>0?'有利 +':v<0?'不利 ':'加減 '}${v}%。`;}
+function enter(id){const p=G.p;p.dungeon={place:id,floor:1,explore:0};save();go.field();const t=affinity(p,PLACES[id]);if(t)toast(t,3200);}
 
 // 每層的怪物等級範圍（下樓時也寫出來；第 234 輪）
 function floorLv(pl,floor){const lo=pl.lv[0]+(pl.floors?Math.floor((floor-1)*(pl.lv[1]-pl.lv[0])/Math.max(1,pl.floors-1)):0);return [lo,Math.min(pl.lv[1],lo+2)];}

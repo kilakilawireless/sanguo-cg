@@ -75,7 +75,8 @@ export function openStatus(tab='stat',onChange){
  let cur=tab;
  const m=modal('狀態',(refresh)=>{
   const p=G.p,s=stats(p),done=()=>{save();refresh();onChange?.();};
-  const tabs=h('div',{class:'tabs'},...[['stat','能力'],['equip','裝備'],['bag','道具'],['skill','技能'],['pet','寵物'],['party','隊伍']].map(([k,n])=>h('button',{class:cur===k?'on':'',onclick:()=>{cur=k;refresh();}},n)));
+  // 頁籤上標有事做的：能力有點數沒配、裝備有更好的可換（第 298 輪）
+  const tabs=h('div',{class:'tabs'},...[['stat',p.freeBp?`能力・${p.freeBp}`:'能力'],['equip',gearUpgrades(p).length?`裝備・${gearUpgrades(p).length}`:'裝備'],['bag','道具'],['skill','技能'],['pet','寵物'],['party','隊伍']].map(([k,n])=>h('button',{class:cur===k?'on':'',onclick:()=>{cur=k;refresh();}},n)));
   let body;
   if(cur==='stat'){
    const cap=singleCapAt(p.lv);

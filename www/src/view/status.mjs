@@ -115,9 +115,10 @@ export function openStatus(tab='stat',onChange){
   }else if(cur==='bag'){
    // 有傭兵或寵物時先選對誰用，寫每個人的生命魔力（第 151 輪）
    const mpMax=x=>x.ref==='p'?s.maxMp:x.ref.startsWith('o:')?officerStats(x.o.id,x.o.lv).maxMp:petStats(x.o).maxMp;
+   // 選對誰用時寫這瓶實際會補多少（第 309 輪）
    const useOn=async id=>{const it=ITEMS[id],ts=careTargets(p);let ref='p';
     if(ts.length>1){ref=await choose(`${it.name}・對誰用`,ts.map(x=>{const mm=mpMax(x);
-     return {label:x.name,value:x.ref,disabled:!(it.hp&&x.o.hp<x.max||it.mp&&x.o.mp<mm),note:`生命 ${x.o.hp}/${x.max}　魔力 ${x.o.mp}/${mm}`};}));if(!ref)return;}
+     return {label:x.name,value:x.ref,disabled:!(it.hp&&x.o.hp<x.max||it.mp&&x.o.mp<mm),note:`生命 ${x.o.hp}/${x.max}　魔力 ${x.o.mp}/${mm}`+(g=>g.length?`　會補${g.join('、')}`:'')([it.hp&&x.o.hp<x.max?`生命 ${Math.min(it.hp,x.max-x.o.hp)}`:'',it.mp&&x.o.mp<mm?`魔力 ${Math.min(it.mp,mm-x.o.mp)}`:''].filter(Boolean))};}));if(!ref)return;}
     const r=useItemOutside(p,id,ref);toast(r.msg+(r.ok?leftOf(id):''));done();};
    // 補血藥一鍵給生命比例最低的人（第 162 輪），魔力藥給魔力比例最低的（第 163 輪）
    const neediest=id=>{const mp=!ITEMS[id].hp,r=x=>mp?x.o.mp/mpMax(x):x.o.hp/x.max;return careTargets(p).filter(x=>r(x)<1).sort((a,b)=>r(a)-r(b))[0];};

@@ -116,8 +116,8 @@ async function visit(f,redraw){
    {label:`買止痛藥（${ITEMS.painkiller.price} 金）`,value:'pk',note:'就職要用'},
    {label:'拜師學醫',value:'medic',note:'醫生（治療）、護士（急救），不用推薦信'},
   ],{text:`「哪裡不舒服？」金錢 ${p.gold}`});
-  // 補完寫花了多少、還剩多少（第 109 輪）；寵物有補到也寫（第 282 輪）
-  if(['all','hp','treat'].includes(v)){const g0=p.gold,pn=v==='treat'?0:(p.pets||[]).filter(x=>{const t=petStats(x);return x.hp<t.maxHp||(v==='all'&&x.mp<t.maxMp);}).length,r=v==='treat'?P.treatAll(p):P.rest(p,v);if(r.ok&&pn)r.msg+=`寵物 ${pn} 隻也免費補好了。`;if(r.ok&&g0>p.gold)r.msg+=`（花了 ${g0-p.gold} 金，還剩 ${p.gold} 金）`;if(r.ok&&v!=='treat')r.msg+=restLeft(p,v);return done(r);}
+  // 補完寫花了多少、還剩多少（第 109 輪）；寵物有補到也寫（第 282 輪）；還有人受傷也寫（第 304 輪）
+  if(['all','hp','treat'].includes(v)){const g0=p.gold,pn=v==='treat'?0:(p.pets||[]).filter(x=>{const t=petStats(x);return x.hp<t.maxHp||(v==='all'&&x.mp<t.maxMp);}).length,r=v==='treat'?P.treatAll(p):P.rest(p,v);if(r.ok&&pn)r.msg+=`寵物 ${pn} 隻也免費補好了。`;if(r.ok&&g0>p.gold)r.msg+=`（花了 ${g0-p.gold} 金，還剩 ${p.gold} 金）`;if(r.ok&&v!=='treat')r.msg+=restLeft(p,v);const il=r.ok?P.injuredCosts(p):[];if(il.length)r.msg+=v==='treat'?`還有 ${il.length} 人的傷沒治好（${P.treatAllCost(p)} 金）。`:`補血補不好受的傷，還有 ${il.length} 人受傷，按「治傷」（${P.treatAllCost(p)} 金）。`;return done(r);}
   if(v==='medic'){const j=await choose(`${f.name}・拜師`,MEDIC_JOBS.map(id=>({label:`${JOBS[id].mentor}（${JOBS[id].name}）`,value:id,note:teachNote(p,id)})));if(j)return mentor({id:'job_'+j,job:j,name:f.name,who:JOBS[j].mentor,art:MENTOR_ART[j]},redraw);return;}
   if(v==='pk'){if(p.gold<ITEMS.painkiller.price)return say(f,'「錢不夠喔。」');if(!P.addItem(p,'painkiller'))return say(f,'「你的道具欄滿了。」');p.gold-=ITEMS.painkiller.price;return done({msg:'「止痛藥給你。職業公會那邊有個受了傷的士兵，好像正需要。」'});}
   return;

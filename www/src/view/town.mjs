@@ -334,7 +334,7 @@ async function tamer(f,redraw){
    return {label:`${SKILLS[id].name}　${price} 金${fit&&!known?'　適合牠':''}`,value:'learn:'+id,disabled:known||full||poor,why:(known?4:full||poor?2:0)+(fit?0:1),note:known?'已經會了':SKILLS[id].desc(petLearnLv(x))+(c=>c>0?`耗魔 ${c}（魔力滿時夠放 ${Math.floor(st.maxMp/c)} 次）`:'')(typeof SKILLS[id].mp==='function'?SKILLS[id].mp(petLearnLv(x)):0)+(full?'　技能欄滿了，先忘一招':poor?`　還差 ${price-p.gold} 金`:`　學完剩 ${p.gold-price} 金`)};}).sort((a,b)=>a.why-b.why))(petStats(x)),
   // 學過的比現在教得到的低：直接升級（第 139 輪）；學得起的寫學完剩多少錢（第 184 輪）
   ...(x.learned||[]).filter(s=>s.lv<petLearnLv(x)).map(s=>(price=>({label:`${SKILLS[s.id].name}升到 Lv${petLearnLv(x)}　${price} 金`,value:'relearn:'+s.id,disabled:p.gold<price,note:`現在 Lv${s.lv}`+(p.gold<price?`　還差 ${price-p.gold} 金`:`　學完剩 ${p.gold-price} 金`)}))(petLearnPrice(x,s.id))),
-  ...(x.learned||[]).map(s=>({label:`忘記${SKILLS[s.id].name}`,value:'forget:'+s.id,note:'空出技能欄'}))],{text:(st=>`技能欄 ${have.length}/${PET_SLOTS}。金錢 ${p.gold}。${x.name}：攻擊 ${st.atk}、精神 ${st.spr}、魔力 ${st.maxMp}。攻擊高的學物理招，精神、魔力高的學魔法。`)(petStats(x))}); // 寵物適合學什麼（第 76 輪）
+  ...(x.learned||[]).map(s=>({label:`忘記${SKILLS[s.id].name}`,value:'forget:'+s.id,note:'空出技能欄'}))],{text:(st=>`技能欄 ${have.length}/${PET_SLOTS}。金錢 ${p.gold}。${x.name}：攻擊 ${st.atk}、精神 ${st.spr}、魔力 ${st.maxMp}。攻擊高的學物理招，精神、魔力高的學魔法。現在學是 Lv${petLearnLv(x)}${petLearnLv(x)<5?`，升到 ${petLearnLv(x)*10} 級學 Lv${petLearnLv(x)+1}`:''}。`)(petStats(x))}); // 寵物適合學什麼（第 76 輪）；現在學幾級、幾級後學更高（第 307 輪）
  if(!v)return;const [op,id]=v.split(':');
  // 付了學費的提示寫花多少、剩多少（第 192 輪）
  const g0=p.gold,r=op==='learn'?P.petLearn(p,uid,id):op==='relearn'?P.petRelearn(p,uid,id):P.petForget(p,uid,id);save();redraw();toast(r.msg+(p.gold<g0?`花了 ${g0-p.gold} 金，剩 ${p.gold} 金。`:''));

@@ -42,6 +42,8 @@ const plusOne=(p,s,k)=>{const q=structuredClone(p);if(!allocBp(q,k,1).ok)return 
 // g＝上一場拿的經驗（G.last，不存檔）：照它估再幾場升級（第 214 輪）
 const expRow=(x,g)=>{const a=expFor(x.lv),z=expFor(x.lv+1),left=Math.max(0,z-x.exp);return h('div',{class:'row small'},'經驗 ',bar(x.exp-a,z-a,'#d6a84a'),h('span',{class:'muted'},` 還差 ${left} 升 Lv${x.lv+1}${g>0&&left?`（照上一場約 ${Math.ceil(left/g)} 場）`:''}`));};
 // 寵物、傭兵升下一級會多多少（成長是固定的；第 153 輪）
+// 寵物、傭兵的技能寫耗魔、現在夠放幾次（第 312、313 輪）
+const skMp=(s,mp)=>{const d=SKILLS[s.id],c=typeof d.mp==='function'?d.mp(s.lv):0;return `${d.name} Lv${s.lv}${c>0?`（耗魔 ${c}，現在夠放 ${Math.floor(mp/c)} 次）`:''}`;};
 const fieldGain=(id,x)=>{const d=SKILLS[id],L=useLv(G.p,id);if(id==='treat'){const r=Math.max(0,x.o.inj-d.cure(L));return x.o.inj>0?(r?`（→ 受傷 ${r}）`:'（會治好）'):'（沒受傷）';}const n=Math.min(d.heal(L),x.max-x.o.hp);return n>0?`（補 +${n}）`:'（不用補）';};
 const fieldNeed=id=>{const t=careTargets(G.p),n=id==='treat'?t.filter(x=>x.o.inj>0).length:t.filter(x=>x.o.hp<x.max).length;return n?`${n} 人${id==='treat'?'受傷':'掉血'}`:(id==='treat'?'沒人受傷':'大家都滿血');};
 // 技能還要幾場／幾次升級：戰鬥技能照上一場拿的（第 215 輪）；治療、急救每次 150×等級；採集照上次採到的材料等級×成功率（第 216 輪）
@@ -146,7 +148,7 @@ export function openStatus(tab='stat',onChange){
      // 寵物的屬性與打四種純屬性怪的加減（同主角那行；第 254 輪）；同種最好的標綠字在上面那行（第 256 輪）
      h('div',{class:'small muted'},`屬性 ${ELEMS.filter(k=>m.elem?.[k]).map(k=>`${ELEM_NAMES[k]}${m.elem[k]}`).join(' ')||'無'}・打純屬性：`+ELEMS.map(k=>{const v=Math.round(elemMod(m.elem,{[k]:10}));return `${ELEM_NAMES[k]}${v>0?'+':''}${v}%`;}).join(' ')),
      nextLv(t,petStats({...x,lv:x.lv+1})),
-     petSkills(x).length?h('div',{class:'small'},'技能：',petSkills(x).map(s=>{const d=SKILLS[s.id],c=typeof d.mp==='function'?d.mp(s.lv):0;return `${d.name} Lv${s.lv}${c>0?`（耗魔 ${c}，現在夠放 ${Math.floor(x.mp/c)} 次）`:''}`;}).join('、'),
+     petSkills(x).length?h('div',{class:'small'},'技能：',petSkills(x).map(s=>skMp(s,x.mp)).join('、'),
       // 學來的技能可以到寵物小屋升級（第 140 輪）；技能寫耗魔、現在夠放幾次（第 312 輪）
       (x.learned||[]).some(s=>s.lv<petLearnLv(x))?h('span',{class:'gold'},`　寵物小屋可以升到 Lv${petLearnLv(x)}`):null):null);}));
   }else if(cur==='party'){
@@ -163,7 +165,7 @@ export function openStatus(tab='stat',onChange){
      expRow(o,G.last?.off?.[o.id]),
      h('div',{class:'small muted'},`攻擊 ${t.atk}　防禦 ${t.def}　敏捷 ${t.agi}　精神 ${t.spr}　回復 ${t.rec}${t.matk?`　魔攻 ${t.matk}`:''}`),
      nextLv(t,officerStats(o.id,o.lv+1)),
-     h('div',{class:'small'},'技能：',officerUnit(o,0).skills.map(s=>`${SKILLS[s.id].name} Lv${s.lv}`).join('、'),
+     h('div',{class:'small'},'技能：',officerUnit(o,0).skills.map(s=>skMp(s,o.mp)).join('、'),
       // 之後幾級會學新招（第 133 輪）
       (d.later||[]).filter(([,lv])=>o.lv<lv).map(([id,lv])=>h('span',{class:'muted'},`　Lv${lv} 學會${SKILLS[id].name}`))));}));
   }else{

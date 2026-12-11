@@ -22,7 +22,8 @@ export function lockReason(p,id){
  if(pl.needJob&&p.job==='none')return '要先就職';
  if(pl.needRank&&p.rank<pl.needRank)return pl.needRank>1?'要先晉級王宮職':'要先晉級正職';
  if(pl.needFlag&&!p.flags[pl.needFlag])return `要先打下${PLACES[Object.keys(PLACES).find(k=>PLACES[k].flag===pl.needFlag)].name}`;
- if(pl.needLv&&p.lv<pl.needLv)return `要 ${pl.needLv} 級`;
+ // 等級不夠的寫還差幾級（第 314 輪）
+ if(pl.needLv&&p.lv<pl.needLv)return `要 ${pl.needLv} 級（還差 ${pl.needLv-p.lv}）`;
  return null;
 }
 

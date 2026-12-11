@@ -175,7 +175,8 @@ export function openStatus(tab='stat',onChange){
      h('div',{class:'small'},d.desc(use)),
      h('div',{class:'row small'},sk.lv<cap&&next?['經驗 ',bar(sk.exp,next,'#d6a84a'),` ${sk.exp}/${next}`,skillEta(sk,next)]:h('span',{class:'muted'},'已達上限'),h('span',{class:'grow'}),
       d.kind==='field'?h('span',{class:'muted'},fieldNeed(sk.id)+'　'):null,
-      d.kind==='field'?h('button',{class:'small',disabled:p.mp<d.mp(use),onclick:async()=>{const ref=await choose(`${d.name}・對誰用`,careTargets(p).map(x=>({label:x.name,value:x.ref,note:`生命 ${x.o.hp}/${x.max}${x.o.inj?`　受傷 ${x.o.inj}`:''}${fieldGain(sk.id,x)}`})));if(!ref)return;const r=useFieldSkill(p,sk.id,ref);toast(r.msg+(r.ok?fieldLeft(p,sk.id):""));done();}},'使用'):null,
+      // 選對象時寫耗魔、夠用幾次（第 310 輪）
+      d.kind==='field'?h('button',{class:'small',disabled:p.mp<d.mp(use),onclick:async()=>{const ref=await choose(`${d.name}・對誰用`,careTargets(p).map(x=>({label:x.name,value:x.ref,note:`生命 ${x.o.hp}/${x.max}${x.o.inj?`　受傷 ${x.o.inj}`:''}${fieldGain(sk.id,x)}`})),{text:`每次耗魔 ${d.mp(use)}，你的魔力 ${p.mp}（夠用 ${Math.floor(p.mp/Math.max(1,d.mp(use)))} 次）。`});if(!ref)return;const r=useFieldSkill(p,sk.id,ref);toast(r.msg+(r.ok?fieldLeft(p,sk.id):""));done();}},'使用'):null,
       h('button',{class:'small',onclick:async()=>{if(await ask(`忘記${d.name}後，技能經驗會全部消失。`,'忘記')){forgetSkill(p,sk.id);done();}}},'忘記')));}));
   }
   return h('div',{class:'col'},tabs,body);

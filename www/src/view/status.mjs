@@ -124,12 +124,12 @@ export function openStatus(tab='stat',onChange){
     const r=useItemOutside(p,id,ref);toast(r.msg+(r.ok?leftOf(id):''));done();};
    // 補血藥一鍵給生命比例最低的人（第 162 輪），魔力藥給魔力比例最低的（第 163 輪）
    const neediest=id=>{const mp=!ITEMS[id].hp,r=x=>mp?x.o.mp/mpMax(x):x.o.hp/x.max;return careTargets(p).filter(x=>r(x)<1).sort((a,b)=>r(a)-r(b))[0];};
-   // 道具欄的東西寫商店收購價，要騰位置時知道先賣哪個（第 207 輪）
+   // 道具欄的東西寫商店收購價，要騰位置時知道先賣哪個（第 207 輪）；裝備寫跟身上比、穿不穿得了（第 315 輪）
    const sellTag=x=>ITEMS[x.id].kind==='key'||!sellPrice(x.id)?'':`　賣 ${sellPrice(x.id)} 金${x.n>1?`（共 ${sellPrice(x.id)*x.n}）`:''}`;
    // 「整理」照種類排：藥、魔石、材料、武器、防具、重要道具，同種照道具表順序（第 130 輪）；最上面寫魔石共值多少（第 289 輪）
    const ORD=['use','crystal','material','weapon','armor','key'],IDX=Object.keys(ITEMS),rank=x=>{const k=ORD.indexOf(ITEMS[x.id].kind);return (k<0?9:k)*1e4+IDX.indexOf(x.id);};
    body=h('div',{class:'col'},h('div',{class:'row'},h('span',{class:'small muted grow'},`道具欄 ${p.bag.length}/${BAG_SIZE}`+(cv=>cv?`・魔石共值 ${cv} 金`:'')(p.bag.filter(x=>ITEMS[x.id].kind==='crystal').reduce((a,x)=>a+sellPrice(x.id)*x.n,0))),p.bag.length>1?h('button',{class:'small',onclick:()=>{p.bag.sort((a,b)=>rank(a)-rank(b));toast('照種類排好了。');done();}},'整理'):null),
-    ...p.bag.map(x=>h('div',{class:'row'},h('span',{class:'grow'},ITEMS[x.id].name,x.n>1?` ×${x.n}`:'',h('div',{class:'small muted'},itemLine(x.id),sellTag(x))),
+    ...p.bag.map(x=>h('div',{class:'row'},h('span',{class:'grow'},ITEMS[x.id].name,x.n>1?` ×${x.n}`:'',h('div',{class:'small muted'},itemLine(x.id),sellTag(x),ITEMS[x.id].slot?(canEquip(p,x.id).ok?vsWorn(p,x.id):h('span',{class:'red'},'　穿不了')):null)),
      ITEMS[x.id].kind==='use'?h('button',{onclick:()=>useOn(x.id)},'使用'):null,
      ITEMS[x.id].kind==='use'&&(ITEMS[x.id].hp||ITEMS[x.id].mp)&&careTargets(p).length>1&&neediest(x.id)?h('button',{class:'small',onclick:()=>{const t=neediest(x.id);const r=useItemOutside(p,x.id,t.ref);toast(r.msg+(r.ok?leftOf(x.id):''));done();}},(t=>{const it=ITEMS[x.id],n=it.hp?Math.min(it.hp,t.max-t.o.hp):Math.min(it.mp,mpMax(t)-t.o.mp);return `給${t.name}（+${n}${it.hp?'生命':'魔力'}）`;})(neediest(x.id))):null,
      // 道具欄滿了在野外也能騰位置（重要道具不能丟；第 84 輪）

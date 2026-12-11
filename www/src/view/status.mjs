@@ -146,8 +146,8 @@ export function openStatus(tab='stat',onChange){
      // 寵物的屬性與打四種純屬性怪的加減（同主角那行；第 254 輪）；同種最好的標綠字在上面那行（第 256 輪）
      h('div',{class:'small muted'},`屬性 ${ELEMS.filter(k=>m.elem?.[k]).map(k=>`${ELEM_NAMES[k]}${m.elem[k]}`).join(' ')||'無'}・打純屬性：`+ELEMS.map(k=>{const v=Math.round(elemMod(m.elem,{[k]:10}));return `${ELEM_NAMES[k]}${v>0?'+':''}${v}%`;}).join(' ')),
      nextLv(t,petStats({...x,lv:x.lv+1})),
-     petSkills(x).length?h('div',{class:'small'},'技能：',petSkills(x).map(s=>`${SKILLS[s.id].name} Lv${s.lv}`).join('、'),
-      // 學來的技能可以到寵物小屋升級（第 140 輪）
+     petSkills(x).length?h('div',{class:'small'},'技能：',petSkills(x).map(s=>{const d=SKILLS[s.id],c=typeof d.mp==='function'?d.mp(s.lv):0;return `${d.name} Lv${s.lv}${c>0?`（耗魔 ${c}，現在夠放 ${Math.floor(x.mp/c)} 次）`:''}`;}).join('、'),
+      // 學來的技能可以到寵物小屋升級（第 140 輪）；技能寫耗魔、現在夠放幾次（第 312 輪）
       (x.learned||[]).some(s=>s.lv<petLearnLv(x))?h('span',{class:'gold'},`　寵物小屋可以升到 Lv${petLearnLv(x)}`):null):null);}));
   }else if(cur==='party'){
    // 站位那行也寫隊伍幾人（第 297 輪）

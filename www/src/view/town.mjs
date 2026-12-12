@@ -75,7 +75,9 @@ const lowHp=p=>Math.floor(Math.min(...P.careTargets(p).map(x=>x.o.hp/x.max))*100
 const hurt=p=>P.careTargets(p).filter(x=>injuryOf(x.o.inj)).length;
 // 晉級條件都達到：自己職業的師傅在的那棟也標（第 144 輪）
 const mentorAt=(b,p)=>b.in?.includes('job_'+p.job)||b.id==='clinic'&&MEDIC_JOBS.includes(p.job)||b.id==='workshop'&&GATHER_JOBS.includes(p.job)||b.id==='smithy'&&CRAFT_JOBS.includes(p.job);
-const bldFlag=(b,p)=>mentorAt(b,p)&&P.promoteCheck(p).ok?`可以晉級為${P.promoteCheck(p).name}`:b.id==='board'&&ready(p)?`${ready(p)} 個委託可回報`:b.id==='tamer'&&petUp(p)?`${petUp(p)} 隻寵物的技能可以升級`:b.id==='clinic'&&hurt(p)?`${hurt(p)} 人受傷要治`:b.id==='clinic'&&lowHp(p)<50?`隊裡最低生命 ${lowHp(p)}%`:b.id==='clinic'&&lowMp(p)?`魔力只剩 ${p.mp}`:['market','goods'].includes(b.id)&&p.bag.length>=P.BAG_SIZE-2?`道具欄 ${p.bag.length}/${P.BAG_SIZE}，賣掉騰位置`:'';
+// 武器店、防具店有比身上好又買得起的：磚上標幾件（第 318 輪）
+const shopUp=(p,id)=>SHOPS[id].stock.filter(x=>p.gold>=ITEMS[x].price&&P.betterGear(p,x)&&!P.countItem(p,x)).length;
+const bldFlag=(b,p)=>mentorAt(b,p)&&P.promoteCheck(p).ok?`可以晉級為${P.promoteCheck(p).name}`:b.id==='board'&&ready(p)?`${ready(p)} 個委託可回報`:b.id==='tamer'&&petUp(p)?`${petUp(p)} 隻寵物的技能可以升級`:b.id==='clinic'&&hurt(p)?`${hurt(p)} 人受傷要治`:b.id==='clinic'&&lowHp(p)<50?`隊裡最低生命 ${lowHp(p)}%`:b.id==='clinic'&&lowMp(p)?`魔力只剩 ${p.mp}`:['weapon','armor'].includes(b.id)&&shopUp(p,b.id)?`有 ${shopUp(p,b.id)} 件比身上好、買得起`:['market','goods'].includes(b.id)&&p.bag.length>=P.BAG_SIZE-2?`道具欄 ${p.bag.length}/${P.BAG_SIZE}，賣掉騰位置`:'';
 async function enterBld(b,redraw){
  if(b.list.length===1)return visit(b.list[0],redraw);
  const id=await choose(b.name,b.list.map(f=>({label:f.who,value:f.id,note:f.job?(G.p.job===f.job?'你的職業':JOBS[f.job].name):f.note})),{text:'要找誰？'});

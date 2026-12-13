@@ -51,6 +51,8 @@ const buildings=FAC=>BLD.map(b=>({...b,list:b.in.map(id=>FAC.find(f=>f.id===id))
 const bldNote=b=>b.note||`${b.list[0].who}・${b.list[0].note}`;
 // 委託做好了沒回報：佈告欄磚上標出來，免得忘了領報酬（第 113 輪）
 const ready=p=>QUEST_ORDER.filter(id=>QUESTS[id].town===p.place&&P.questOf(p,id)?.state==='active'&&P.questProgress(p,id)>=QUESTS[id].need.n).length;
+// 這座城還沒接、等級夠的委託：佈告欄磚上也標（第 322 輪）
+const takeN=p=>QUEST_ORDER.filter(id=>QUESTS[id].town===p.place&&!P.questOf(p,id)&&p.lv>=QUESTS[id].minLv).length;
 // 寵物學來的技能有能升級的：寵物小屋也標（第 142 輪）
 const petUp=p=>(p.pets||[]).filter(x=>(x.learned||[]).some(s=>s.lv<petLearnLv(x))).length;
 // 補血藥：全隊缺多少生命、大約要幾瓶（第 168 輪）；魔力藥照魔力算（第 169 輪）
@@ -83,7 +85,7 @@ const hireN=p=>OFFICER_ORDER.filter(id=>(OFFICERS[id].town||'luoyang')===p.place
 const craftUp=p=>Object.keys(RECIPES).filter(id=>ITEMS[id]?.slot&&P.betterGear(p,id)&&P.canCraft(p,id).ok).length;
 // 導師那棟有還沒學、學得了又買得起的技能：磚上標幾招（第 319 輪）
 const newSk=(p,b)=>p.skills.length>=SKILL_SLOTS?0:Object.entries(SKILLS).filter(([id,s])=>s.teacher&&b.in?.includes('job_'+s.teacher)&&!P.skillOf(p,id)&&P.capOf(p,id)>0&&p.gold>=s.price).length;
-const bldFlag=(b,p)=>mentorAt(b,p)&&P.promoteCheck(p).ok?`可以晉級為${P.promoteCheck(p).name}`:b.id==='board'&&ready(p)?`${ready(p)} 個委託可回報`:b.id==='tamer'&&petUp(p)?`${petUp(p)} 隻寵物的技能可以升級`:b.id==='clinic'&&hurt(p)?`${hurt(p)} 人受傷要治`:b.id==='clinic'&&lowHp(p)<50?`隊裡最低生命 ${lowHp(p)}%`:b.id==='clinic'&&lowMp(p)?`魔力只剩 ${p.mp}`:b.id==='market'&&shopUp(p)?`${shopUp(p)} 個部位買得起更好的裝備`:newSk(p,b)?`有 ${newSk(p,b)} 招學得起`:b.id==='tavern'&&hireN(p)?`隊伍還有空位，${hireN(p)} 位傭兵可以加入`:b.id==='smithy'&&craftUp(p)?`做得出 ${craftUp(p)} 件比身上好的裝備`:['market','goods'].includes(b.id)&&p.bag.length>=P.BAG_SIZE-2?`道具欄 ${p.bag.length}/${P.BAG_SIZE}，賣掉騰位置`:'';
+const bldFlag=(b,p)=>mentorAt(b,p)&&P.promoteCheck(p).ok?`可以晉級為${P.promoteCheck(p).name}`:b.id==='board'&&ready(p)?`${ready(p)} 個委託可回報`:b.id==='board'&&takeN(p)?`${takeN(p)} 個委託可以接`:b.id==='tamer'&&petUp(p)?`${petUp(p)} 隻寵物的技能可以升級`:b.id==='clinic'&&hurt(p)?`${hurt(p)} 人受傷要治`:b.id==='clinic'&&lowHp(p)<50?`隊裡最低生命 ${lowHp(p)}%`:b.id==='clinic'&&lowMp(p)?`魔力只剩 ${p.mp}`:b.id==='market'&&shopUp(p)?`${shopUp(p)} 個部位買得起更好的裝備`:newSk(p,b)?`有 ${newSk(p,b)} 招學得起`:b.id==='tavern'&&hireN(p)?`隊伍還有空位，${hireN(p)} 位傭兵可以加入`:b.id==='smithy'&&craftUp(p)?`做得出 ${craftUp(p)} 件比身上好的裝備`:['market','goods'].includes(b.id)&&p.bag.length>=P.BAG_SIZE-2?`道具欄 ${p.bag.length}/${P.BAG_SIZE}，賣掉騰位置`:'';
 async function enterBld(b,redraw){
  if(b.list.length===1)return visit(b.list[0],redraw);
  const id=await choose(b.name,b.list.map(f=>({label:f.who,value:f.id,note:f.job?(G.p.job===f.job?'你的職業':JOBS[f.job].name):f.note})),{text:'要找誰？'});

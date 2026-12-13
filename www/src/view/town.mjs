@@ -85,9 +85,11 @@ const shopUp=p=>new Set([...SHOPS.weapon.stock,...SHOPS.armor.stock].filter(x=>p
 const hireN=p=>OFFICER_ORDER.filter(id=>(OFFICERS[id].town||'luoyang')===p.place&&P.canRecruit(p,id).ok).length;
 // 工房：自己做得出（技能、材料、魔力都夠）又比身上好的裝備（第 320 輪）
 const craftUp=p=>Object.keys(RECIPES).filter(id=>ITEMS[id]?.slot&&P.betterGear(p,id)&&P.canCraft(p,id).ok).length;
+// 身上魔石值多少：商店街磚也標（第 324 輪）
+const crystalG=p=>p.bag.filter(x=>ITEMS[x.id].kind==='crystal').reduce((a,x)=>a+sellPrice(x.id)*x.n,0);
 // 導師那棟有還沒學、學得了又買得起的技能：磚上標幾招（第 319 輪）
 const newSk=(p,b)=>p.skills.length>=SKILL_SLOTS?0:Object.entries(SKILLS).filter(([id,s])=>s.teacher&&b.in?.includes('job_'+s.teacher)&&!P.skillOf(p,id)&&P.capOf(p,id)>0&&p.gold>=s.price).length;
-const bldFlag=(b,p)=>mentorAt(b,p)&&P.promoteCheck(p).ok?`可以晉級為${P.promoteCheck(p).name}`:b.id==='board'&&ready(p)?`${ready(p)} 個委託可回報`:b.id==='board'&&takeN(p)?`${takeN(p)} 個委託可以接`:b.id==='tamer'&&petUp(p)?`${petUp(p)} 隻寵物的技能可以升級`:b.id==='tamer'&&petNew(p)?`${petNew(p)} 隻寵物有空的技能欄、學得起`:b.id==='clinic'&&hurt(p)?`${hurt(p)} 人受傷要治`:b.id==='clinic'&&lowHp(p)<50?`隊裡最低生命 ${lowHp(p)}%`:b.id==='clinic'&&lowMp(p)?`魔力只剩 ${p.mp}`:b.id==='market'&&shopUp(p)?`${shopUp(p)} 個部位買得起更好的裝備`:newSk(p,b)?`有 ${newSk(p,b)} 招學得起`:b.id==='tavern'&&hireN(p)?`隊伍還有空位，${hireN(p)} 位傭兵可以加入`:b.id==='smithy'&&craftUp(p)?`做得出 ${craftUp(p)} 件比身上好的裝備`:['market','goods'].includes(b.id)&&p.bag.length>=P.BAG_SIZE-2?`道具欄 ${p.bag.length}/${P.BAG_SIZE}，賣掉騰位置`:'';
+const bldFlag=(b,p)=>mentorAt(b,p)&&P.promoteCheck(p).ok?`可以晉級為${P.promoteCheck(p).name}`:b.id==='board'&&ready(p)?`${ready(p)} 個委託可回報`:b.id==='board'&&takeN(p)?`${takeN(p)} 個委託可以接`:b.id==='tamer'&&petUp(p)?`${petUp(p)} 隻寵物的技能可以升級`:b.id==='tamer'&&petNew(p)?`${petNew(p)} 隻寵物有空的技能欄、學得起`:b.id==='clinic'&&hurt(p)?`${hurt(p)} 人受傷要治`:b.id==='clinic'&&lowHp(p)<50?`隊裡最低生命 ${lowHp(p)}%`:b.id==='clinic'&&lowMp(p)?`魔力只剩 ${p.mp}`:b.id==='market'&&shopUp(p)?`${shopUp(p)} 個部位買得起更好的裝備`:newSk(p,b)?`有 ${newSk(p,b)} 招學得起`:b.id==='tavern'&&hireN(p)?`隊伍還有空位，${hireN(p)} 位傭兵可以加入`:b.id==='smithy'&&craftUp(p)?`做得出 ${craftUp(p)} 件比身上好的裝備`:['market','goods'].includes(b.id)&&p.bag.length>=P.BAG_SIZE-2?`道具欄 ${p.bag.length}/${P.BAG_SIZE}，賣掉騰位置`:['market','goods'].includes(b.id)&&crystalG(p)?`身上魔石可賣 ${crystalG(p)} 金`:'';
 async function enterBld(b,redraw){
  if(b.list.length===1)return visit(b.list[0],redraw);
  const id=await choose(b.name,b.list.map(f=>({label:f.who,value:f.id,note:f.job?(G.p.job===f.job?'你的職業':JOBS[f.job].name):f.note})),{text:'要找誰？'});

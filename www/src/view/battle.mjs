@@ -35,7 +35,7 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
   const p=G.p,b=createBattle({party:P.partyUnits(p),captureRoom:P.petRoom(G.p),enemies,seed:(Math.random()*2**31)>>>0,canEscape});
   // 委託要打的魔物名字後面標 ★（第 115 輪）
   // 這場我方打出、受到的傷害合計，勝利結算寫（第 278 輪）
-  const tl={out:0,in:0,by:{}};
+  const tl={out:0,in:0,by:{},hurt:{}};
   const qMons=new Set(Object.keys(QUESTS).filter(id=>QUESTS[id].need.kill&&P.questOf(p,id)?.state==='active'&&P.questOf(p,id).kills<QUESTS[id].need.n).map(id=>QUESTS[id].need.kill)),nm=u=>u.name+(qMons.has(u.mon)?'★':'');
   preloadMotion(bank(),b.units.map(u=>u.art)); // 戰鬥會用到所有動作，整張動作圖一開場就下載
   // 每個單位的畫面狀態
@@ -135,7 +135,7 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    for(const e of ev){
     if(e.t==='round')continue;
     // 血條、魔力條跟著事件一格一格變，不要一開始就跳到回合結束的數字
-    if(e.t==='hit'&&e.dmg>0){if(U(e.d)?.side==='ally')tl.in+=e.dmg;else if(U(e.a)?.side==='ally'){tl.out+=e.dmg;tl.by[e.a]=(tl.by[e.a]||0)+e.dmg;}}
+    if(e.t==='hit'&&e.dmg>0){if(U(e.d)?.side==='ally'){tl.in+=e.dmg;tl.hurt[e.a]=(tl.hurt[e.a]||0)+e.dmg;}else if(U(e.a)?.side==='ally'){tl.out+=e.dmg;tl.by[e.a]=(tl.by[e.a]||0)+e.dmg;}}
     if(e.hp!=null&&e.d&&V(e.d))V(e.d).hp=e.hp;if(e.t==='act'&&e.mp!=null)V(e.a).mp=e.mp;if(e.t==='mp')V(e.d).mp=e.mp;if(e.t==='die')V(e.d).dead=true;if(e.t==='revive')V(e.d).dead=false;
     if(e.t==='act'){if(cur&&cur!==e.a)await home(cur);cur=e.a;curAct=e;
      if(e.kind==='skill'){float(e.a,e.name+(e.lv?` Lv${e.lv}`:''),'#f2d48a');await wait(380);}
@@ -278,7 +278,7 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    // 有人受傷就多寫一行全隊治好要多少（第 223 輪）
    p.hp=Math.max(b.over==='win'?1:0,m.hp);p.mp=m.mp;P.syncParty(p,allies(b));const hurtLines=P.injureParty(p,allies(b)).map(([n,v])=>`${n}受傷了（${injuryOf(v).name}），到醫院治傷。`);if(hurtLines.length)hurtLines.push(`醫院全部治好要 ${P.treatAllCost(p)} 金。`);
    // 輸了記下撐了幾回合、敵人還剩幾成生命，給野外的提示用（第 274 輪）
-   if(b.over==='lose'){const fs=foes(b);G.lastLoss={round:b.round,left:Math.round(100*fs.reduce((a,u)=>a+Math.max(0,u.alive?u.hp:0),0)/Math.max(1,fs.reduce((a,u)=>a+u.maxHp,0))),out:tl.out};banner={text:'全軍覆沒……',t0:clock};await wait(1200);save();return resolve('lose');}
+   if(b.over==='lose'){const fs=foes(b);G.lastLoss={round:b.round,left:Math.round(100*fs.reduce((a,u)=>a+Math.max(0,u.alive?u.hp:0),0)/Math.max(1,fs.reduce((a,u)=>a+u.maxHp,0))),out:tl.out,top:(t=>t&&U(t[0])&&tl.in?`${U(t[0]).name}（${Math.round(100*t[1]/tl.in)}%）`:'')(Object.entries(tl.hurt).sort((a,b)=>b[1]-a[1])[0])};banner={text:'全軍覆沒……',t0:clock};await wait(1200);save();return resolve('lose');}
    if(b.over==='escaped'){save();toast([`逃走了，這場打了 ${b.round} 回合。`,...hurtLines].join('　'),hurtLines.length?3000:1800);await wait(300);return resolve('escaped');}
    const r=rewards(b,p),lines=[],pc0=P.promoteCheck(p).ok;
    const ups=P.gainExp(p,r.exp),po0=P.petOutOf(p);G.last={p:r.exp,pet:po0?{[po0.uid]:r.petExp}:{},off:r.officerExp||{},skill:r.skillGain||{}};const ex=[...(po0&&r.petExp?[`${po0.name} +${r.petExp}`]:[]),...Object.entries(r.officerExp||{}).filter(([id,n])=>n&&p.officers[id]).map(([id,n])=>`${OFFICERS[id].name} +${n}`)];

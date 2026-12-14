@@ -35,7 +35,7 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
   const p=G.p,b=createBattle({party:P.partyUnits(p),captureRoom:P.petRoom(G.p),enemies,seed:(Math.random()*2**31)>>>0,canEscape});
   // 委託要打的魔物名字後面標 ★（第 115 輪）
   // 這場我方打出、受到的傷害合計，勝利結算寫（第 278 輪）
-  const tl={out:0,in:0,by:{},hurt:{}};
+  const tl={out:0,in:0,by:{},hurt:{},took:{}};
   const qMons=new Set(Object.keys(QUESTS).filter(id=>QUESTS[id].need.kill&&P.questOf(p,id)?.state==='active'&&P.questOf(p,id).kills<QUESTS[id].need.n).map(id=>QUESTS[id].need.kill)),nm=u=>u.name+(qMons.has(u.mon)?'★':'');
   preloadMotion(bank(),b.units.map(u=>u.art)); // 戰鬥會用到所有動作，整張動作圖一開場就下載
   // 每個單位的畫面狀態
@@ -135,7 +135,7 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    for(const e of ev){
     if(e.t==='round')continue;
     // 血條、魔力條跟著事件一格一格變，不要一開始就跳到回合結束的數字
-    if(e.t==='hit'&&e.dmg>0){if(U(e.d)?.side==='ally'){tl.in+=e.dmg;tl.hurt[e.a]=(tl.hurt[e.a]||0)+e.dmg;}else if(U(e.a)?.side==='ally'){tl.out+=e.dmg;tl.by[e.a]=(tl.by[e.a]||0)+e.dmg;}}
+    if(e.t==='hit'&&e.dmg>0){if(U(e.d)?.side==='ally'){tl.in+=e.dmg;tl.hurt[e.a]=(tl.hurt[e.a]||0)+e.dmg;tl.took[e.d]=(tl.took[e.d]||0)+e.dmg;}else if(U(e.a)?.side==='ally'){tl.out+=e.dmg;tl.by[e.a]=(tl.by[e.a]||0)+e.dmg;}}
     if(e.hp!=null&&e.d&&V(e.d))V(e.d).hp=e.hp;if(e.t==='act'&&e.mp!=null)V(e.a).mp=e.mp;if(e.t==='mp')V(e.d).mp=e.mp;if(e.t==='die')V(e.d).dead=true;if(e.t==='revive')V(e.d).dead=false;
     if(e.t==='act'){if(cur&&cur!==e.a)await home(cur);cur=e.a;curAct=e;
      if(e.kind==='skill'){float(e.a,e.name+(e.lv?` Lv${e.lv}`:''),'#f2d48a');await wait(380);}
@@ -286,7 +286,7 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    // 主角離下一級還差多少、照這場的經驗大約再幾場（第 209 輪）；後面寫這場打了幾回合（第 273 輪）
    const need=expFor(p.lv+1)-p.exp,left=r.exp>0&&need>0&&p.lv<MAX_LEVEL?`，還差 ${need} 升 Lv${p.lv+1}（照這場約 ${Math.ceil(need/r.exp)} 場）`:'';
    // 隊裡不只一個人出手時寫誰打最多（第 326 輪）
-   lines.push(`經驗 +${r.exp}`+(ex.length?`（${ex.join('、')}）`:'')+left+`。這場打了 ${b.round} 回合，打出 ${tl.out}、受到 ${tl.in} 傷害`+((t=>t.length>1?`，打最多的是${U(t[0][0])?.name}（${Math.round(100*t[0][1]/tl.out)}%）`:'')(Object.entries(tl.by).sort((a,b)=>b[1]-a[1]))));
+   lines.push(`經驗 +${r.exp}`+(ex.length?`（${ex.join('、')}）`:'')+left+`。這場打了 ${b.round} 回合，打出 ${tl.out}、受到 ${tl.in} 傷害`+((t=>t.length>1?`，打最多的是${U(t[0][0])?.name}（${Math.round(100*t[0][1]/tl.out)}%）`:'')(Object.entries(tl.by).sort((a,b)=>b[1]-a[1])))+((t=>t.length>1?`，挨打最多的是${U(t[0][0])?.name}（${Math.round(100*t[0][1]/tl.in)}%）`:'')(Object.entries(tl.took).sort((a,b)=>b[1]-a[1]))));
    // 升級那行之前被上面行尾的註解吃掉了，一直沒顯示；補回來並寫身上共有幾點沒配（第 195 輪）
    if(ups.length)lines.push(`升到 ${p.lv} 級！得到 ${ups.length*4} 點可以分配${p.freeBp>ups.length*4?`（共 ${p.freeBp} 點沒配）`:''}，在狀態裡加點。`);
    // 升級後剛好到了某個地方要的等級又沒別的限制：寫現在可以去了（第 263 輪）

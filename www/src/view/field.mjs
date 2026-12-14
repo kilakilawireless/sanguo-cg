@@ -8,7 +8,7 @@ import {ITEMS,sellPrice} from '../data/items.mjs';
 import {MONSTERS} from '../data/monsters.mjs';
 import {elemMod,raceMod} from '../core/combat.mjs';
 import {injuryOf} from '../core/injury.mjs';
-import {ELEMS,ELEM_NAMES} from '../core/stats.mjs';
+import {ELEMS,ELEM_NAMES,expFor,MAX_LEVEL} from '../core/stats.mjs';
 import {MEDIC_JOBS,CRAFT_JOBS} from '../data/jobs.mjs';
 import {SKILLS,SKILL_EXP} from '../data/skills.mjs';
 import {QUESTS,QUEST_ORDER} from '../data/quests.mjs';
@@ -100,7 +100,8 @@ let trip={d:null,n:0,exp:0,cv:0,g:0};
 // 身上魔石值多少錢：這趟撿了多少，離開時一起寫（第 211 輪）
 const cvOf=p=>p.bag.filter(x=>ITEMS[x.id].kind==='crystal').reduce((t,x)=>t+sellPrice(x.id)*x.n,0);
 // 平均每場拿多少經驗，好比較哪裡練得快（第 210 輪）
-const tripText=()=>`這趟打贏 ${trip.n} 場，經驗 +${trip.exp}${trip.n>1?`（每場約 ${Math.round(trip.exp/trip.n)}）`:''}`;
+// 打了兩場以上再寫照這趟的平均約再幾場升級（第 332 輪）
+const tripText=()=>{const p=G.p,avg=trip.n?trip.exp/trip.n:0,need=expFor(p.lv+1)-p.exp;return `這趟打贏 ${trip.n} 場，經驗 +${trip.exp}${trip.n>1?`（每場約 ${Math.round(avg)}${avg>0&&need>0&&p.lv<MAX_LEVEL?`，約再 ${Math.ceil(need/avg)} 場升 Lv${p.lv+1}`:''}）`:''}`;};
 // 離開、被抬回城時的總結（第 212 輪：被打倒也寫）；採集到的東西值多少也寫（第 292 輪）
 const tripSum=()=>[trip.n?tripText():'',trip.cv?`撿到的魔石值 ${trip.cv} 金`:'',trip.g?`採集的東西值 ${trip.g} 金`:''].filter(Boolean).join('，')+'。';
 // 後面寫這次採到的賣得多少（第 291 輪）

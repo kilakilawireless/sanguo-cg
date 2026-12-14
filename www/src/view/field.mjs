@@ -53,16 +53,19 @@ export function showMap(){
  const full=p.bag.length>=P.BAG_SIZE-2?`道具欄 ${p.bag.length}/${P.BAG_SIZE}，回城賣`:'';
  const nodes=PLACE_ORDER.filter(seen).map(id=>{const pl=PLACES[id],lock=lockReason(p,id);
   const town=TOWNS.includes(id);return h('button',{class:'node'+(town?' primary':''),style:{left:pl.x*100+'%',top:pl.y*100+'%'},disabled:!!lock,onclick:()=>town?go.town(id):enter(id)},
-   pl.name,h('small',{},lock||(pl.lv?`Lv${pl.lv[0]}～${pl.lv[1]}`+(pl.flag&&p.flags[pl.flag]?'・已平定':pl.boss&&pl.flag?'・有頭目':''):'城鎮')),!lock&&pl.lv?fitTag(p.lv,pl.lv):null,!lock&&pl.gather?gatherTag(p,pl):null,!lock&&(q=>q.length?h('small',{class:'quest'},`委託：${QUESTS[q[0]].name}${q.length>1?`+${q.length-1}`:''}`):null)(questHere(p,id)),town&&care?h('small',{class:'quest'},care):null,town&&full?h('small',{class:'quest'},full):null,town&&rep(id)?h('small',{class:'quest'},`${rep(id)} 個委託可回報`):null,town&&promo(id)?h('small',{class:'quest'},`可以晉級為${pc.name}`):null);});
+   pl.name,h('small',{},lock||(pl.lv?`Lv${pl.lv[0]}～${pl.lv[1]}`+(pl.flag&&p.flags[pl.flag]?'・已平定':pl.boss&&pl.flag?'・有頭目':''):'城鎮')),!lock&&pl.lv?fitTag(p.lv,pl.lv):null,!lock&&pl.lv?affTag(p,pl):null,!lock&&pl.gather?gatherTag(p,pl):null,!lock&&(q=>q.length?h('small',{class:'quest'},`委託：${QUESTS[q[0]].name}${q.length>1?`+${q.length-1}`:''}`):null)(questHere(p,id)),town&&care?h('small',{class:'quest'},care):null,town&&full?h('small',{class:'quest'},full):null,town&&rep(id)?h('small',{class:'quest'},`${rep(id)} 個委託可回報`):null,town&&promo(id)?h('small',{class:'quest'},`可以晉級為${pc.name}`):null);});
  go.refresh=showMap;mount(h('div',{class:'screen bg',style:{'--bg':'url(./assets/scenes/snow.webp)'}},hud(statusButton(p,t=>openStatus(t,showMap)),potButton(p,()=>openStatus('bag',showMap))),
   h('div',{class:'place-title'},h('h2',{},'法蘭王國'),h('span',{class:'small muted'},'點地名直接前往。')),
   h('div',{class:'map',html:svg},...nodes)));
 }
 
 // 進野外時說這裡會遇到哪些怪（第 301 輪）、多是什麼屬性、你打牠們平均加減多少（屬性＋種族，同 core/battle.mjs；第 252 輪）；下樓時說那層的（第 253 輪）
-function affinity(p,pl,floor=1){const list=(pl.floorMons?pl.floorMons(floor):pl.mons)||[],tot=list.reduce((a,x)=>a+x[1],0);if(!tot)return '';
+// 大地圖每個點也標多是什麼屬性、你打牠們加減多少（第 330 輪）
+function affOf(p,pl,floor=1){const list=(pl.floorMons?pl.floorMons(floor):pl.mons)||[],tot=list.reduce((a,x)=>a+x[1],0);if(!tot)return null;
  const el={};let v=0;for(const [id,w] of list){const m=MONSTERS[id];for(const k of ELEMS)el[k]=(el[k]||0)+(m.elem?.[k]||0)*w;v+=(elemMod(p.elem,m.elem)+raceMod('human',m.race))*w/tot;}
- const top=ELEMS.reduce((a,k)=>el[k]>el[a]?k:a,ELEMS[0]);v=Math.round(v);
+ return {list,top:ELEMS.reduce((a,k)=>el[k]>el[a]?k:a,ELEMS[0]),v:Math.round(v)};}
+const affTag=(p,pl)=>(a=>a?h('small',{class:a.v>0?'green':a.v<0?'red':''},`多${ELEM_NAMES[a.top]}・你${a.v>0?'+':''}${a.v}%`):null)(affOf(p,pl));
+function affinity(p,pl,floor=1){const a=affOf(p,pl,floor);if(!a)return '';const {list,top,v}=a;
  const nm=[...new Set([...list].sort((a,b)=>b[1]-a[1]).map(x=>MONSTERS[x[0]].name))],who=nm.slice(0,4).join('、')+(nm.length>4?` 等 ${nm.length} 種`:'');
  return `${floor>1?'這層':'這裡'}會遇到${who}，多是${ELEM_NAMES[top]}屬性，你打牠們平均${v>0?'有利 +':v<0?'不利 ':'加減 '}${v}%。`;}
 function enter(id){const p=G.p;p.dungeon={place:id,floor:1,explore:0};save();go.field();const t=affinity(p,PLACES[id]);if(t)toast(t,3200);}

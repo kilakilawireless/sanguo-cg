@@ -151,7 +151,8 @@ export function showField({paused=false,resume='walk'}={}){
   else if(pl.floors&&d.explore>=100){
    // 平定過的頭目：按鈕寫明是重打、不會再給晉級道具（第 225 輪）
    if(isBossFloor)kids.push(h('button',{class:'primary',onclick:fightBoss},p.flags[pl.flag]?(pl.reward?'重打頭目（不再給道具）':'重打頭目'):'挑戰頭目'));
-   else if(d.floor<pl.floors)kids.push(h('button',{class:'primary',onclick:()=>{d.floor++;d.explore=0;save();stop();showField();const [a,b]=floorLv(pl,d.floor);toast(`來到 ${d.floor}F（共 ${pl.floors} 層），這層的怪 Lv${a}～${b}`+(pl.boss&&d.floor===pl.boss.at?'，頭目就在這層。':'。')+(pl.floorMons?affinity(p,pl,d.floor):''),3200);}},`下到 ${d.floor+1}F`));
+   // 下樓鈕寫下一層的怪等級、是不是頭目層、多什麼屬性（第 331 輪）
+   else if(d.floor<pl.floors)kids.push(h('button',{class:'primary',onclick:()=>{d.floor++;d.explore=0;save();stop();showField();const [a,b]=floorLv(pl,d.floor);toast(`來到 ${d.floor}F（共 ${pl.floors} 層），這層的怪 Lv${a}～${b}`+(pl.boss&&d.floor===pl.boss.at?'，頭目就在這層。':'。')+(pl.floorMons?affinity(p,pl,d.floor):''),3200);}},`下到 ${d.floor+1}F`,h('small',{},`Lv${floorLv(pl,d.floor+1).join('～')}`+(pl.boss&&d.floor+1===pl.boss.at?'・頭目':'')+(x=>x?`・多${ELEM_NAMES[x.top]}・你${x.v>0?'+':''}${x.v}%`:'')(pl.floorMons&&affOf(p,pl,d.floor+1)))));
   }
   if(!isHall&&canGather().length)kids.push(h('button',{class:gathering()?'on':'',onclick:gatherBtn},gathering()?`停止${SKILLS[mode.slice(2)].name}${(k=>k?`（採到 ${k}）`:'')(Object.values(haul.got).reduce((a,b)=>a+b,0))}`:'採集'));
   if(!isHall)kids.push(stopBtn);

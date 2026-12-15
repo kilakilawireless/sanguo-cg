@@ -35,8 +35,10 @@ function questHere(p,id){const pl=PLACES[id];
 // 跟自己等級比：偏強／適合／太簡單（第 127 輪）
 const fitTag=(lv,[a,b])=>lv<a?h('small',{style:{color:'#ff8a7a'}},`怪比你高 ${a-lv} 級以上`):lv>b+4?h('small',{},'太簡單，經驗少'):h('small',{style:{color:'#8fe39b'}},'適合練功');
 // 學了採集的人：這裡採得到哪些（只列自己等級夠的，最多兩樣；第 132 輪）
+// 大地圖「可採」也寫成功率（幾種採集技能取最高的；第 339 輪）
 const gatherTag=(p,pl)=>{const got=[...new Set(p.skills.filter(s=>SKILLS[s.id]?.kind==='gather'&&pl.gather?.[s.id]).flatMap(s=>pl.gather[s.id].filter(i=>ITEMS[i].tier<=P.useLv(p,s.id))))].map(i=>ITEMS[i].name);
- return got.length?h('small',{style:{color:'#cfe3a8'}},`可採${got.slice(0,2).join('、')}${got.length>2?'…':''}`):null;};
+ const r=Math.max(0,...p.skills.filter(s=>SKILLS[s.id]?.kind==='gather'&&pl.gather?.[s.id]?.some(i=>ITEMS[i].tier<=P.useLv(p,s.id))).map(s=>Math.min(100,60+4*P.useLv(p,s.id))));
+ return got.length?h('small',{style:{color:'#cfe3a8'}},`可採${got.slice(0,2).join('、')}${got.length>2?'…':''}・成功 ${r}%`):null;};
 export function showMap(){
  const p=G.p;
  // 還沒打通的地方不顯示（照原作，地圖是走過才知道）

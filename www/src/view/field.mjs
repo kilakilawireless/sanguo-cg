@@ -103,13 +103,13 @@ const cvOf=p=>p.bag.filter(x=>ITEMS[x.id].kind==='crystal').reduce((t,x)=>t+sell
 // 打了兩場以上再寫照這趟的平均約再幾場升級（第 332 輪）
 const tripText=()=>{const p=G.p,avg=trip.n?trip.exp/trip.n:0,need=expFor(p.lv+1)-p.exp;return `這趟打贏 ${trip.n} 場，經驗 +${trip.exp}${trip.n>1?`（每場約 ${Math.round(avg)}${avg>0&&need>0&&p.lv<MAX_LEVEL?`，約再 ${Math.ceil(need/avg)} 場升 Lv${p.lv+1}`:''}）`:''}`;};
 // 離開、被抬回城時的總結（第 212 輪：被打倒也寫）；採集到的東西值多少也寫（第 292 輪）
-// 魔石也寫每場約值多少（第 333 輪）
-const tripSum=()=>[trip.n?tripText():'',trip.cv?`撿到的魔石值 ${trip.cv} 金${trip.n>1?`（每場約 ${Math.round(trip.cv/trip.n)}）`:''}`:'',trip.g?`採集的東西值 ${trip.g} 金`:''].filter(Boolean).join('，')+'。';
+// 魔石也寫每場約值多少（第 333 輪）；待了兩分鐘以上寫這趟幾分鐘、每分鐘經驗（第 334 輪）
+const tripSum=()=>[trip.n?tripText():'',trip.cv?`撿到的魔石值 ${trip.cv} 金${trip.n>1?`（每場約 ${Math.round(trip.cv/trip.n)}）`:''}`:'',trip.g?`採集的東西值 ${trip.g} 金`:'',(m=>trip.n>1&&m>=2?`這趟約 ${Math.round(m)} 分鐘，每分鐘經驗約 ${Math.round(trip.exp/m)}`:'')((Date.now()-(trip.t0||Date.now()))/6e4)].filter(Boolean).join('，')+'。';
 // 後面寫這次採到的賣得多少（第 291 輪）
 const haulText=()=>{const e=Object.entries(haul.got),g=e.reduce((t,[i,n])=>t+sellPrice(i)*n,0);return e.length?e.map(([i,n])=>`${ITEMS[i].name} ×${n}`).join('、')+(g?`（可賣 ${g} 金）`:''):'';};
 export function showField({paused=false,resume='walk'}={}){
  const p=G.p,d=p.dungeon,pl=PLACES[d.place];
- if(trip.d!==d)trip={d,n:0,exp:0,cv:0,g:0};
+ if(trip.d!==d)trip={d,n:0,exp:0,cv:0,g:0,t0:Date.now()};
  const isHall=pl.hall&&d.floor===pl.hall,isBossFloor=pl.boss&&d.floor===pl.boss.at;
  let mode=isHall||paused?'stop':resume,gt=0,lastGather=-1e9,next=ENCOUNTER(),acc=0,t=0,last=performance.now(),dead=false,flash=0,shown=-1;
  const img=new Image();img.src=`./assets/scenes/${pl.scene}.webp`;

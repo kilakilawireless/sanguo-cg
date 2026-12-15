@@ -27,7 +27,7 @@ export function lockReason(p,id){
  return null;
 }
 
-// 接了的委託在哪裡做得：討伐的魔物出沒、收的材料採得到（大地圖標「委託」；第 90 輪；第 181 輪寫是哪個）
+// 接了的委託在哪裡做得：討伐的魔物出沒、收的材料採得到（大地圖標「委託」；第 90 輪；第 181 輪寫是哪個；第 336 輪寫進度 n/N）
 function questHere(p,id){const pl=PLACES[id];
  const mons=new Set([...(pl.mons||[]),...Array.from({length:pl.floors||1},(_,i)=>pl.floorMons?.(i+1)||[]).flat(),...(pl.boss?.group||[])].map(x=>x[0])),mats=Object.values(pl.gather||{}).flat();
  return QUEST_ORDER.filter(q=>{const s=P.questOf(p,q),n=QUESTS[q].need;return s?.state==='active'&&P.questProgress(p,q)<n.n&&(n.kill?mons.has(n.kill):mats.includes(n.item));});}
@@ -53,7 +53,7 @@ export function showMap(){
  const full=p.bag.length>=P.BAG_SIZE-2?`道具欄 ${p.bag.length}/${P.BAG_SIZE}，回城賣`:'';
  const nodes=PLACE_ORDER.filter(seen).map(id=>{const pl=PLACES[id],lock=lockReason(p,id);
   const town=TOWNS.includes(id);return h('button',{class:'node'+(town?' primary':''),style:{left:pl.x*100+'%',top:pl.y*100+'%'},disabled:!!lock,onclick:()=>town?go.town(id):enter(id)},
-   pl.name,h('small',{},lock||(pl.lv?`Lv${pl.lv[0]}～${pl.lv[1]}`+(pl.flag&&p.flags[pl.flag]?'・已平定':pl.boss&&pl.flag?'・有頭目':''):'城鎮')),!lock&&pl.lv?fitTag(p.lv,pl.lv):null,!lock&&pl.lv?affTag(p,pl):null,!lock&&pl.gather?gatherTag(p,pl):null,!lock&&(q=>q.length?h('small',{class:'quest'},`委託：${QUESTS[q[0]].name}${q.length>1?`+${q.length-1}`:''}`):null)(questHere(p,id)),town&&care?h('small',{class:'quest'},care):null,town&&full?h('small',{class:'quest'},full):null,town&&rep(id)?h('small',{class:'quest'},`${rep(id)} 個委託可回報`):null,town&&promo(id)?h('small',{class:'quest'},`可以晉級為${pc.name}`):null);});
+   pl.name,h('small',{},lock||(pl.lv?`Lv${pl.lv[0]}～${pl.lv[1]}`+(pl.flag&&p.flags[pl.flag]?'・已平定':pl.boss&&pl.flag?'・有頭目':''):'城鎮')),!lock&&pl.lv?fitTag(p.lv,pl.lv):null,!lock&&pl.lv?affTag(p,pl):null,!lock&&pl.gather?gatherTag(p,pl):null,!lock&&(q=>q.length?h('small',{class:'quest'},`委託：${QUESTS[q[0]].name} ${P.questProgress(p,q[0])}/${QUESTS[q[0]].need.n}${q.length>1?`+${q.length-1}`:''}`):null)(questHere(p,id)),town&&care?h('small',{class:'quest'},care):null,town&&full?h('small',{class:'quest'},full):null,town&&rep(id)?h('small',{class:'quest'},`${rep(id)} 個委託可回報`):null,town&&promo(id)?h('small',{class:'quest'},`可以晉級為${pc.name}`):null);});
  go.refresh=showMap;mount(h('div',{class:'screen bg',style:{'--bg':'url(./assets/scenes/snow.webp)'}},hud(statusButton(p,t=>openStatus(t,showMap)),potButton(p,()=>openStatus('bag',showMap))),
   h('div',{class:'place-title'},h('h2',{},'法蘭王國'),h('span',{class:'small muted'},'點地名直接前往。')),
   h('div',{class:'map',html:svg},...nodes)));

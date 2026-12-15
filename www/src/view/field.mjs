@@ -128,6 +128,8 @@ export function showField({paused=false,resume='walk'}={}){
  // 野外上方：道具欄剩兩格以內就標出來，滿了撿的魔石會丟掉（第 206 輪）
  // 有人受傷（戰鬥能力打折）也標在上方，回城治傷（第 224 輪）
  const hurtTag=p=>{const n=P.careTargets(p).filter(x=>x.o.inj>0).length;return n?h('span',{class:'small',style:{color:'#ffb27a',textShadow:'0 1px 3px #000,0 0 2px #000'}},`　受傷 ${n} 人`):null;};
+ // 野外上方也寫這裡做得到的委託進度（第 337 輪）
+ const questTag=p=>{const q=questHere(p,d.place);return q.length?h('span',{class:'small',style:{color:'var(--gold2)',textShadow:'0 1px 3px #000,0 0 2px #000'}},'　委託 '+q.map(id=>`${QUESTS[id].name} ${P.questProgress(p,id)}/${QUESTS[id].need.n}`).join('、')):null;};
  const bagTag=p=>p.bag.length<P.BAG_SIZE-2?null:h('span',{class:'small',style:{color:'var(--red)',textShadow:'0 1px 3px #000,0 0 2px #000'}},`　道具欄 ${p.bag.length}/${P.BAG_SIZE}${p.bag.length>=P.BAG_SIZE?' 滿了':''}`);
  // 採到的東西有委託要：寫還差幾個（湊齊的另外由 newlyReady 提示；第 188 輪）
  function questLeft(item){
@@ -145,7 +147,7 @@ export function showField({paused=false,resume='walk'}={}){
  const root=h('div',{class:'screen'});
  function drawUi(){
   // 沒有樓層的野外：上方寫這裡的怪幾級（第 238 輪）；最低的都比你高 3 級以上就標紅（第 239 輪）；有樓層的寫這層怪幾級（第 302 輪）、頭目打倒過（第 303 輪）
-  root.replaceChildren(hud(h('button',{class:p.settings.auto?'on':'',onclick:()=>{p.settings.auto=!p.settings.auto;save();drawUi();}},'自動戰鬥'),statusButton(p,t=>{mode='stop';openStatus(t,drawUi);}),potBtn(),careBtn()),h('div',{class:'stage'},bgEl,cv,h('div',{class:'float top'},h('b',{class:'gold'},pl.name+(pl.floors?` ${d.floor}F`:''),pl.floors?h('span',{class:'small',style:{color:'var(--paper)',textShadow:'0 1px 3px #000,0 0 2px #000'}},`　共 ${pl.floors} 層${pl.boss?`，頭目在 ${pl.boss.at}F${pl.flag&&p.flags[pl.flag]?'（打倒過）':''}`:''}，這層怪 Lv${floorLv(pl,d.floor).join('～')}`):pl.lv?h('span',{class:'small',style:{color:pl.lv[0]-p.lv>=3?'#ff8a7a':'var(--paper)',textShadow:'0 1px 3px #000,0 0 2px #000'}},`　怪 Lv${pl.lv[0]}～${pl.lv[1]}${pl.lv[0]-p.lv>=3?`（比你高 ${pl.lv[0]-p.lv} 級以上）`:''}`):null,trip.n?h('span',{class:'small',style:{color:'var(--paper)',textShadow:'0 1px 3px #000,0 0 2px #000'}},`　${tripText()}`):null,bagTag(p),hurtTag(p))),bottom));
+  root.replaceChildren(hud(h('button',{class:p.settings.auto?'on':'',onclick:()=>{p.settings.auto=!p.settings.auto;save();drawUi();}},'自動戰鬥'),statusButton(p,t=>{mode='stop';openStatus(t,drawUi);}),potBtn(),careBtn()),h('div',{class:'stage'},bgEl,cv,h('div',{class:'float top'},h('b',{class:'gold'},pl.name+(pl.floors?` ${d.floor}F`:''),pl.floors?h('span',{class:'small',style:{color:'var(--paper)',textShadow:'0 1px 3px #000,0 0 2px #000'}},`　共 ${pl.floors} 層${pl.boss?`，頭目在 ${pl.boss.at}F${pl.flag&&p.flags[pl.flag]?'（打倒過）':''}`:''}，這層怪 Lv${floorLv(pl,d.floor).join('～')}`):pl.lv?h('span',{class:'small',style:{color:pl.lv[0]-p.lv>=3?'#ff8a7a':'var(--paper)',textShadow:'0 1px 3px #000,0 0 2px #000'}},`　怪 Lv${pl.lv[0]}～${pl.lv[1]}${pl.lv[0]-p.lv>=3?`（比你高 ${pl.lv[0]-p.lv} 級以上）`:''}`):null,trip.n?h('span',{class:'small',style:{color:'var(--paper)',textShadow:'0 1px 3px #000,0 0 2px #000'}},`　${tripText()}`):null,bagTag(p),hurtTag(p),questTag(p))),bottom));
   stopBtn.textContent=walking()?'停下':'前進';
   const kids=[];
   if(pl.floors&&!isHall){updInfo();kids.push(info);}

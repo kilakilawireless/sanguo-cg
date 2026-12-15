@@ -137,10 +137,11 @@ export function showField({paused=false,resume='walk'}={}){
   const left=Object.keys(QUESTS).filter(id=>QUESTS[id].need.item===item&&P.questOf(p,id)?.state==='active').map(id=>QUESTS[id].need.n-P.countItem(p,item)).filter(n=>n>0);
   return left.length?`（委託還差 ${Math.min(...left)} 個）`:'';
  }
- // 這裡採得到什麼、成功率多少（照 core/player.mjs gather；第 75 輪：之前開始採才知道採不到）
+ // 這裡採得到什麼、成功率多少（照 core/player.mjs gather；第 75 輪：之前開始採才知道採不到）；每樣的機率、技能再升幾級採得到什麼（第 338 輪）
  function gotHere(id){
   const L=P.useLv(p,id),all=pl.gather[id],ok=all.filter(i=>ITEMS[i].tier<=L);
-  return ok.length?`採得到${ok.map(i=>ITEMS[i].name).join('、')}，成功率 ${Math.min(100,60+4*L)}%`:L<1?'現在的職業用不了':`要 ${Math.min(...all.map(i=>ITEMS[i].tier))} 級才採得到這裡的東西`;
+  const nx=all.filter(i=>ITEMS[i].tier>L),t=nx.length?Math.min(...nx.map(i=>ITEMS[i].tier)):0;
+  return ok.length?`採得到${ok.map(i=>ITEMS[i].name).join('、')}，成功率 ${Math.min(100,60+4*L)}%`+(ok.length>1?`（每樣約 ${Math.round(Math.min(100,60+4*L)/ok.length)}%）`:'')+(t?`，技能 Lv${t} 起還採得到${nx.filter(i=>ITEMS[i].tier===t).map(i=>ITEMS[i].name).join('、')}`:''):L<1?'現在的職業用不了':`要 ${Math.min(...all.map(i=>ITEMS[i].tier))} 級才採得到這裡的東西`;
  }
  const info=h('div',{class:'explore'});
  const bottom=h('div',{class:'float bottom'});

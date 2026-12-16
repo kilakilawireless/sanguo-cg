@@ -39,6 +39,8 @@ export function showCreate(){
     h('div',{class:'small'},...['hp','mp','atk','def','agi','spr','rec'].map(s=>h('span',{style:{marginRight:'10px'}},`${STAT_NAMES[s]} ${d[s]}`)))),
    h('div',{class:'panel col'},h('div',{class:'row'},h('b',{class:'grow'},'屬性'),h('span',{class:okE?'green':'gold'},okE?'可以':`合計 ${eSum}/10`)),
     h('div',{class:'small muted'},'地水火風共 10 點，最多兩種，要相鄰：地水、水火、火風、風地。地剋水、水剋火、火剋風、風剋地。'),
+    // 照現在分的屬性寫剋誰、被誰剋（第 344 輪）
+    (ks=>ks.length?h('div',{class:'small gold'},ks.map(k=>{const i=ELEMS.indexOf(k);return `${ELEM_NAMES[k]} ${st.elem[k]}：剋${ELEM_NAMES[ELEMS[(i+1)%4]]}、被${ELEM_NAMES[ELEMS[(i+3)%4]]}剋`;}).join('；')):null)(ELEMS.filter(k=>st.elem[k]>0)),
     // 屬性一鍵：單一屬性 10 點，或隨機挑相鄰兩種分 10 點（第 341 輪）
     h('div',{class:'row small'},'快速：',...ELEMS.map(k=>h('button',{class:'small',onclick:()=>{st.elem=Object.fromEntries(ELEMS.map(x=>[x,x===k?10:0]));draw();}},`全${ELEM_NAMES[k]}`)),h('button',{class:'small',onclick:()=>{const i=Math.floor(Math.random()*4),a=ELEMS[i],b=ELEMS[(i+1)%4],n=Math.floor(Math.random()*11);st.elem=Object.fromEntries(ELEMS.map(x=>[x,x===a?n:x===b?10-n:0]));draw();}},'隨機')),
     ...ELEMS.map(k=>h('div',{class:'bp-row'},h('span',{},ELEM_NAMES[k]),h('b',{},st.elem[k]),h('span',{}),

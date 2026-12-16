@@ -1,15 +1,17 @@
 // 標題、創角（照原作：選造型、取名、分 30 點、屬性 10 點）、開場（照原作：里謝里雅堡的召喚之間）。
 import {h,mount,spriteCanvas,talk,toast,ask} from './ui.mjs';
 import {G,go,save,load,wipe} from '../game.mjs';
-import {createPlayer,addItem} from '../core/player.mjs';
+import {createPlayer,addItem,jobTitle} from '../core/player.mjs';
+import {PLACES} from '../data/places.mjs';
 import {BP_KEYS,BP_NAMES,STAT_NAMES,CREATE_BP,ELEMS,ELEM_NAMES,derive,validElement,singleCapAt} from '../core/stats.mjs';
 import {LOOKS} from '../data/looks.mjs';
 
 export function showTitle(){
  const saved=load();
+ // 繼續鈕下面寫職業和在哪裡（第 342 輪）
  mount(h('div',{class:'screen bg title',style:{'--bg':'url(./assets/scenes/temple.webp)'}},
   h('h1',{},'魔力寶貝'),h('p',{class:'sub'},'法蘭王國篇'),
-  saved?h('button',{class:'primary',onclick:()=>{G.p=saved;try{go.town();}catch(e){toast('存檔有地方讀不懂：'+e.message,5000);}}},`繼續（${saved.name} Lv${saved.lv}）`):null,
+  saved?h('button',{class:'primary',onclick:()=>{G.p=saved;try{go.town();}catch(e){toast('存檔有地方讀不懂：'+e.message,5000);}}},`繼續（${saved.name} Lv${saved.lv}）`,h('small',{},(()=>{try{return `${jobTitle(saved)}・在${PLACES[saved.dungeon?.place||saved.place]?.name||'法蘭城'}`;}catch{return '';}})())):null,
   h('button',{class:saved?'':'primary',onclick:async()=>{if(saved&&!await ask('會覆蓋現在的存檔，確定重新開始？','重新開始'))return;showCreate();}},'新的旅程'),
   G.broken?h('p',{class:'small red'},'舊存檔讀不到，已另外備份起來（sanguo-cg-v1-broken），開新遊戲不會蓋掉它。'):null,
   h('p',{class:'small muted'},'試玩版：法蘭城、維諾亞村、就職、轉職、晉級。')));

@@ -17,6 +17,8 @@ export function showTitle(){
   h('p',{class:'small muted'},'試玩版：法蘭城、維諾亞村、就職、轉職、晉級。')));
 }
 
+// 想不到名字可以按「隨機」（◎ 自訂的名字表；第 343 輪）
+const NAMES=['亞克','莉娜','凱因','蘿絲','雷歐','艾莉','菲爾','米亞','卡爾','諾娃','伊恩','希雅','路克','塔莉','奧斯','琳恩'];
 const PRESETS=[['近戰',{vit:8,str:12,tgh:5,qui:5,mgc:0},'劍士、戰斧鬥士、騎士這類打人的'],['弓手',{vit:6,str:10,tgh:4,qui:10,mgc:0},'弓箭手，出手快、會閃'],['法師',{vit:8,str:0,tgh:5,qui:5,mgc:12},'魔術師、傳教士這類放魔法、補血的'],['平均',{vit:6,str:6,tgh:6,qui:6,mgc:6},'還沒決定職業']];
 export function showCreate(){
  const st={name:'',look:LOOKS[0].id,bp:{vit:0,str:0,tgh:0,qui:0,mgc:0},elem:{earth:0,water:0,fire:0,wind:0}};
@@ -28,7 +30,7 @@ export function showCreate(){
   root.replaceChildren(
    h('h2',{class:'gold'},'創造角色'),
    h('div',{class:'panel col'},h('b',{},'造型'),h('div',{class:'looks'},...LOOKS.map(l=>h('button',{class:st.look===l.id?'on':'',onclick:()=>{st.look=l.id;draw();}},spriteCanvas(l.id,{w:64,h:80,height:70}),h('div',{class:'small'},`${l.name}（${l.sex}）`)))),
-    h('div',{class:'row'},'名字',h('input',{maxlength:8,value:st.name,placeholder:'最多 8 個字',oninput:e=>st.name=e.target.value}))),
+    h('div',{class:'row'},'名字',h('input',{maxlength:8,value:st.name,placeholder:'最多 8 個字',oninput:e=>st.name=e.target.value}),h('button',{class:'small',onclick:()=>{const l=NAMES.filter(n=>n!==st.name);st.name=l[Math.floor(Math.random()*l.length)];draw();}},'隨機'))),
    h('div',{class:'panel col'},h('div',{class:'row'},h('b',{class:'grow'},'基本點數'),h('span',{class:used===CREATE_BP?'green':'gold'},`剩 ${CREATE_BP-used} 點`),h('span',{class:'small muted'},`單項最多 ${cap}`)),
     ...BP_KEYS.map(k=>h('div',{class:'bp-row'},h('span',{},BP_NAMES[k]),h('b',{},st.bp[k]),h('span',{class:'small muted'},{vit:'生命、回復',str:'攻擊',tgh:'防禦',qui:'敏捷（出手順序、閃躲）',mgc:'魔力、精神'}[k]),
      h('button',{disabled:!st.bp[k],onclick:()=>{st.bp[k]--;draw();}},'−'),h('button',{disabled:used>=CREATE_BP||st.bp[k]>=cap,onclick:()=>{st.bp[k]++;draw();}},'+'))),

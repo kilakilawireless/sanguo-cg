@@ -45,9 +45,10 @@ export function showCreate(){
     h('div',{class:'row small'},'快速：',...ELEMS.map(k=>h('button',{class:'small',onclick:()=>{st.elem=Object.fromEntries(ELEMS.map(x=>[x,x===k?10:0]));draw();}},`全${ELEM_NAMES[k]}`)),h('button',{class:'small',onclick:()=>{const i=Math.floor(Math.random()*4),a=ELEMS[i],b=ELEMS[(i+1)%4],n=Math.floor(Math.random()*11);st.elem=Object.fromEntries(ELEMS.map(x=>[x,x===a?n:x===b?10-n:0]));draw();}},'隨機')),
     ...ELEMS.map(k=>h('div',{class:'bp-row'},h('span',{},ELEM_NAMES[k]),h('b',{},st.elem[k]),h('span',{}),
      h('button',{disabled:!st.elem[k],onclick:()=>{st.elem[k]--;draw();}},'−'),h('button',{disabled:eSum>=10,onclick:()=>{st.elem[k]++;draw();}},'+')))),
+   // 決定鈕寫還缺什麼（第 345 輪）
    h('div',{class:'row'},h('button',{onclick:showTitle},'返回'),h('span',{class:'grow'}),h('button',{class:'primary',onclick:()=>{
     const r=createPlayer({name:st.name,look:st.look,bp:st.bp,elem:st.elem});if(!r.ok){toast(r.msg,3000);return;}
-    wipe();G.p=r.player;save();opening();}},'決定')));
+    wipe();G.p=r.player;save();opening();}},(m=>m.length?`決定（${m.join('、')}）`:'決定')([used<CREATE_BP&&`點數還剩 ${CREATE_BP-used}`,!okE&&(eSum<10?`屬性還剩 ${10-eSum}`:'屬性不對')].filter(Boolean)))));
  };
  draw();mount(root);
 }

@@ -32,6 +32,7 @@ function migrate(p){if(!p||p.v!==1)return null;repair(p);prune(p);const fill=(o,
  for(const x of p.skills){if(!Number.isFinite(x.lv))x.lv=1;if(!Number.isFinite(x.exp))x.exp=0;}for(const x of p.bag)if(!Number.isFinite(x.n))x.n=1;
  for(const o of Object.values(p.officers)){if(!Number.isFinite(o.lv))o.lv=1;if(!Number.isFinite(o.inj))o.inj=0;if(!Number.isFinite(o.exp))o.exp=0;fill(o,officerStats(o.id,o.lv));}
  p.petSeq=Number.isFinite(p.petSeq)?p.petSeq:0;
+ if(!p.rec||typeof p.rec!=='object')p.rec={win:0,lose:0,run:0,kills:0};for(const k of ['win','lose','run','kills'])if(!Number.isFinite(p.rec[k]))p.rec[k]=0;
  for(const x of p.pets){const m=MONSTERS[x.mon];if(!Number.isFinite(x.lv))x.lv=1;if(!Number.isFinite(x.exp))x.exp=expFor(x.lv);x.name||=m.name;x.uid||='pet'+(++p.petSeq);
   if(!Array.isArray(x.grade)||x.grade.length!==m.grade.length||!x.grade.every(Number.isFinite))x.grade=[...m.grade];if(!Number.isFinite(x.inj))x.inj=0;fill(x,petStats(x));}
  if(p.petOut&&!p.pets.some(x=>x.uid===p.petOut))p.petOut=p.pets[0]?.uid??null;p.settings||={speed:1,auto:false};p.flags||={};p.officers||={};p.party||=[];p.pets||=[];p.petOut??=null;p.quests||={};if(!Number.isFinite(p.inj))p.inj=0;delete p.repPool;delete p.repDay;return p;}

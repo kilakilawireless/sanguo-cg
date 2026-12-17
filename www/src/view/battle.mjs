@@ -16,6 +16,7 @@ import {officerGainExp,officerStats} from '../core/officer.mjs';
 import {captureRate,petGainExp,petLearnLv,gradeSum,petStats} from '../core/pet.mjs';
 import {makeRng} from '../core/rng.mjs';
 import {OFFICERS} from '../data/officers.mjs';
+import {MONSTERS} from '../data/monsters.mjs';
 import {QUESTS} from '../data/quests.mjs';
 import {PLACES,PLACE_ORDER} from '../data/places.mjs';
 import {lockReason} from './field.mjs';
@@ -277,8 +278,8 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    over=true;phase='end';drawCmd();const m=me();
    // 有人受傷就多寫一行全隊治好要多少（第 223 輪）
    p.hp=Math.max(b.over==='win'?1:0,m.hp);p.mp=m.mp;P.syncParty(p,allies(b));const hurtLines=P.injureParty(p,allies(b)).map(([n,v])=>`${n}受傷了（${injuryOf(v).name}），到醫院治傷。`);if(hurtLines.length)hurtLines.push(`醫院全部治好要 ${P.treatAllCost(p)} 金。`);
-   // 記總戰績：勝、敗、逃、打倒幾隻（狀態頁顯示；第 346 輪）；我方最高一擊是誰打的、多少（第 347 輪）
-   {const rc=(p.rec||={win:0,lose:0,run:0,kills:0});if(tl.top&&tl.top[1]>(rc.best?.[1]||0))rc.best=tl.top;if(b.over==='win'){rc.win++;rc.kills+=foes(b).length;}else if(b.over==='lose')rc.lose++;else if(b.over==='escaped')rc.run++;}
+   // 記總戰績：勝、敗、逃、打倒幾隻（狀態頁顯示；第 346 輪）；我方最高一擊是誰打的、多少（第 347 輪）；打倒過的種類 seen 當圖鑑（第 348 輪）
+   {const rc=(p.rec||={win:0,lose:0,run:0,kills:0});if(tl.top&&tl.top[1]>(rc.best?.[1]||0))rc.best=tl.top;if(b.over==='win'){rc.win++;rc.kills+=foes(b).length;const sn=new Set(rc.seen||[]),n0=sn.size;for(const u of foes(b))if(u.mon)sn.add(u.mon);rc.seen=[...sn];if(sn.size>n0)G.newSeen=sn.size-n0;}else if(b.over==='lose')rc.lose++;else if(b.over==='escaped')rc.run++;}
    // 輸了記下撐了幾回合、敵人還剩幾成生命，給野外的提示用（第 274 輪）
    if(b.over==='lose'){const fs=foes(b);G.lastLoss={round:b.round,left:Math.round(100*fs.reduce((a,u)=>a+Math.max(0,u.alive?u.hp:0),0)/Math.max(1,fs.reduce((a,u)=>a+u.maxHp,0))),out:tl.out,top:(t=>t&&U(t[0])&&tl.in?`${U(t[0]).name}（${Math.round(100*t[1]/tl.in)}%）`:'')(Object.entries(tl.hurt).sort((a,b)=>b[1]-a[1])[0])};banner={text:'全軍覆沒……',t0:clock};await wait(1200);save();return resolve('lose');}
    if(b.over==='escaped'){save();toast([`逃走了，這場打了 ${b.round} 回合。`,...hurtLines].join('　'),hurtLines.length?3000:1800);await wait(300);return resolve('escaped');}
@@ -332,6 +333,7 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    // 這場打完晉級條件剛好都達到：提醒回城（第 145 輪）
    if(P.promoteNote(p,pc0))lines.push(P.promoteNote(p,pc0));
    save();
+   if(G.newSeen){lines.push(`圖鑑新增 ${G.newSeen} 種（共 ${p.rec.seen.length}/${Object.keys(MONSTERS).length}）。`);G.newSeen=0;}
    const box=h('div',{class:'col'},...lines.map(t=>h('div',{},t)));
    if(p.settings.auto&&!ups.length){
     // 自動戰鬥的結算只停 0.9 秒：抓到寵物、道具欄滿、任務完成、升級這類訊息另外用提示留久一點，免得一閃而過

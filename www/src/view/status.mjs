@@ -27,6 +27,10 @@ export function itemLine(id){const it=ITEMS[id],b=[];
  return b.join(' ');}
 
 // 收材料的委託寫哪裡採得到（第一個有這種材料的地方＋要哪種採集技能；第 89 輪）
+// 圖鑑清單：打倒過的寫名字，沒打過的寫？？？，都寫在哪裡出沒（第 349 輪）
+function monWhere(id){return Object.values(PLACES).filter(pl=>[...(pl.mons||[]),...Array.from({length:pl.floors||1},(_,i)=>pl.floorMons?.(i+1)||[]).flat(),...(pl.boss?.group||[])].some(m=>m[0]===id)).map(pl=>pl.name+(pl.boss?.group[0][0]===id?'（頭目）':'')).join('、');}
+function showDex(p){const seen=new Set(p.rec?.seen||[]),ids=Object.keys(MONSTERS);
+ modal(`圖鑑 ${seen.size}/${ids.length}`,h('div',{class:'col'},...ids.map(id=>h('div',{class:'small'+(seen.has(id)?'':' muted')},seen.has(id)?h('b',{},MONSTERS[id].name):'？？？',`　${monWhere(id)||'不明'}`))));}
 function whereGather(id){for(const pl of Object.values(PLACES))for(const [sk,l] of Object.entries(pl.gather||{}))if(l.includes(id))return `　${pl.name}用${SKILLS[sk]?.name||sk}採得到`;return '';}
 
 // 跟身上那件比：武器看攻擊、防具看防禦（第 95 輪：之前要自己記身上穿什麼）
@@ -88,7 +92,7 @@ export function openStatus(tab='stat',onChange){
    body=h('div',{class:'col'},
     h('div',{},h('b',{class:'gold'},p.name),` Lv${p.lv}　${jobTitle(p)}　稱號「${repTitle(p)}」`),
     injuryOf(p.inj)?h('div',{class:'small'},injTag(p.inj),` 受傷程度 ${p.inj}：戰鬥時攻擊、防禦、敏捷、精神、回復 −${Math.round(injuryOf(p.inj).down*100)}%，到醫院治傷（${treatCost(p.inj,p.lv)} 金）。`):null,
-    expRow(p,G.last?.p),h('div',{class:'small muted'},`聲望 ${p.job==='none'?'（遊民不累積）':p.rep}`+(r=>r&&(r.win||r.lose||r.run)?`・戰績 ${r.win} 勝 ${r.lose} 敗${r.run?` 逃 ${r.run}`:''}、打倒 ${r.kills} 隻${r.best?`、最高一擊 ${r.best[1]}（${r.best[0]}）`:''}${r.seen?.length?`、圖鑑 ${r.seen.length}/${Object.keys(MONSTERS).length} 種`:''}`:'')(p.rec)), // 主角經驗也畫成條（第 118 輪）
+    expRow(p,G.last?.p),h('div',{class:'small muted'},`聲望 ${p.job==='none'?'（遊民不累積）':p.rep}`+(r=>r&&(r.win||r.lose||r.run)?`・戰績 ${r.win} 勝 ${r.lose} 敗${r.run?` 逃 ${r.run}`:''}、打倒 ${r.kills} 隻${r.best?`、最高一擊 ${r.best[1]}（${r.best[0]}）`:''}${r.seen?.length?`、圖鑑 ${r.seen.length}/${Object.keys(MONSTERS).length} 種`:''}`:'')(p.rec),p.rec?.seen?.length?h('button',{class:'small',onclick:()=>showDex(p)},'看圖鑑'):null), // 主角經驗也畫成條（第 118 輪）
     // 晉級還差什麼（第 147 輪）
     (c=>c.rows.length?h('div',{class:'small'+(c.ok?' green':'')},c.ok?`晉級條件都達到了，回城找師傅晉級為${c.name}。`:`晉級為${c.name}還差：`+c.rows.filter(r=>!r[1]).map(([n,,now])=>`${n}（${now}）`).join('、')):null)(promoteCheck(p)),
     h('div',{class:'small'},'屬性：',ELEMS.filter(k=>p.elem[k]).map(k=>`${ELEM_NAMES[k]}${p.elem[k]}`).join(' ')),

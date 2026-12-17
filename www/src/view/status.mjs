@@ -88,7 +88,7 @@ export function openStatus(tab='stat',onChange){
    body=h('div',{class:'col'},
     h('div',{},h('b',{class:'gold'},p.name),` Lv${p.lv}　${jobTitle(p)}　稱號「${repTitle(p)}」`),
     injuryOf(p.inj)?h('div',{class:'small'},injTag(p.inj),` 受傷程度 ${p.inj}：戰鬥時攻擊、防禦、敏捷、精神、回復 −${Math.round(injuryOf(p.inj).down*100)}%，到醫院治傷（${treatCost(p.inj,p.lv)} 金）。`):null,
-    expRow(p,G.last?.p),h('div',{class:'small muted'},`聲望 ${p.job==='none'?'（遊民不累積）':p.rep}`+(r=>r&&(r.win||r.lose||r.run)?`・戰績 ${r.win} 勝 ${r.lose} 敗${r.run?` 逃 ${r.run}`:''}、打倒 ${r.kills} 隻`:'')(p.rec)), // 主角經驗也畫成條（第 118 輪）
+    expRow(p,G.last?.p),h('div',{class:'small muted'},`聲望 ${p.job==='none'?'（遊民不累積）':p.rep}`+(r=>r&&(r.win||r.lose||r.run)?`・戰績 ${r.win} 勝 ${r.lose} 敗${r.run?` 逃 ${r.run}`:''}、打倒 ${r.kills} 隻${r.best?`、最高一擊 ${r.best[1]}（${r.best[0]}）`:''}`:'')(p.rec)), // 主角經驗也畫成條（第 118 輪）
     // 晉級還差什麼（第 147 輪）
     (c=>c.rows.length?h('div',{class:'small'+(c.ok?' green':'')},c.ok?`晉級條件都達到了，回城找師傅晉級為${c.name}。`:`晉級為${c.name}還差：`+c.rows.filter(r=>!r[1]).map(([n,,now])=>`${n}（${now}）`).join('、')):null)(promoteCheck(p)),
     h('div',{class:'small'},'屬性：',ELEMS.filter(k=>p.elem[k]).map(k=>`${ELEM_NAMES[k]}${p.elem[k]}`).join(' ')),

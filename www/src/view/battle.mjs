@@ -135,7 +135,7 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    for(const e of ev){
     if(e.t==='round')continue;
     // 血條、魔力條跟著事件一格一格變，不要一開始就跳到回合結束的數字
-    if(e.t==='hit'&&e.dmg>0){if(U(e.d)?.side==='ally'){tl.in+=e.dmg;tl.hurt[e.a]=(tl.hurt[e.a]||0)+e.dmg;tl.took[e.d]=(tl.took[e.d]||0)+e.dmg;}else if(U(e.a)?.side==='ally'){tl.out+=e.dmg;tl.by[e.a]=(tl.by[e.a]||0)+e.dmg;}}
+    if(e.t==='hit'&&e.dmg>0){if(U(e.d)?.side==='ally'){tl.in+=e.dmg;tl.hurt[e.a]=(tl.hurt[e.a]||0)+e.dmg;tl.took[e.d]=(tl.took[e.d]||0)+e.dmg;}else if(U(e.a)?.side==='ally'){tl.out+=e.dmg;tl.by[e.a]=(tl.by[e.a]||0)+e.dmg;if(e.dmg>(tl.top?.[1]||0))tl.top=[U(e.a).name,e.dmg];}}
     if(e.hp!=null&&e.d&&V(e.d))V(e.d).hp=e.hp;if(e.t==='act'&&e.mp!=null)V(e.a).mp=e.mp;if(e.t==='mp')V(e.d).mp=e.mp;if(e.t==='die')V(e.d).dead=true;if(e.t==='revive')V(e.d).dead=false;
     if(e.t==='act'){if(cur&&cur!==e.a)await home(cur);cur=e.a;curAct=e;
      if(e.kind==='skill'){float(e.a,e.name+(e.lv?` Lv${e.lv}`:''),'#f2d48a');await wait(380);}
@@ -277,8 +277,8 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    over=true;phase='end';drawCmd();const m=me();
    // 有人受傷就多寫一行全隊治好要多少（第 223 輪）
    p.hp=Math.max(b.over==='win'?1:0,m.hp);p.mp=m.mp;P.syncParty(p,allies(b));const hurtLines=P.injureParty(p,allies(b)).map(([n,v])=>`${n}受傷了（${injuryOf(v).name}），到醫院治傷。`);if(hurtLines.length)hurtLines.push(`醫院全部治好要 ${P.treatAllCost(p)} 金。`);
-   // 記總戰績：勝、敗、逃、打倒幾隻（狀態頁顯示；第 346 輪）
-   {const rc=(p.rec||={win:0,lose:0,run:0,kills:0});if(b.over==='win'){rc.win++;rc.kills+=foes(b).length;}else if(b.over==='lose')rc.lose++;else if(b.over==='escaped')rc.run++;}
+   // 記總戰績：勝、敗、逃、打倒幾隻（狀態頁顯示；第 346 輪）；我方最高一擊是誰打的、多少（第 347 輪）
+   {const rc=(p.rec||={win:0,lose:0,run:0,kills:0});if(tl.top&&tl.top[1]>(rc.best?.[1]||0))rc.best=tl.top;if(b.over==='win'){rc.win++;rc.kills+=foes(b).length;}else if(b.over==='lose')rc.lose++;else if(b.over==='escaped')rc.run++;}
    // 輸了記下撐了幾回合、敵人還剩幾成生命，給野外的提示用（第 274 輪）
    if(b.over==='lose'){const fs=foes(b);G.lastLoss={round:b.round,left:Math.round(100*fs.reduce((a,u)=>a+Math.max(0,u.alive?u.hp:0),0)/Math.max(1,fs.reduce((a,u)=>a+u.maxHp,0))),out:tl.out,top:(t=>t&&U(t[0])&&tl.in?`${U(t[0]).name}（${Math.round(100*t[1]/tl.in)}%）`:'')(Object.entries(tl.hurt).sort((a,b)=>b[1]-a[1])[0])};banner={text:'全軍覆沒……',t0:clock};await wait(1200);save();return resolve('lose');}
    if(b.over==='escaped'){save();toast([`逃走了，這場打了 ${b.round} 回合。`,...hurtLines].join('　'),hurtLines.length?3000:1800);await wait(300);return resolve('escaped');}

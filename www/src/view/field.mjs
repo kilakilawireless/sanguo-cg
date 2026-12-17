@@ -35,6 +35,8 @@ function questHere(p,id){const pl=PLACES[id];
 // 跟自己等級比：偏強／適合／太簡單（第 127 輪）
 const fitTag=(lv,[a,b])=>lv<a?h('small',{style:{color:'#ff8a7a'}},`怪比你高 ${a-lv} 級以上`):lv>b+4?h('small',{},'太簡單，經驗少'):h('small',{style:{color:'#8fe39b'}},'適合練功');
 // 學了採集的人：這裡採得到哪些（只列自己等級夠的，最多兩樣；第 132 輪）
+// 大地圖標這裡還有幾種沒打倒過（圖鑑沒收錄的；第 351 輪）
+const newTag=(p,pl)=>{if(!p.rec?.seen)return null;const sn=new Set(p.rec.seen),n=new Set([...(pl.mons||[]),...Array.from({length:pl.floors||1},(_,i)=>pl.floorMons?.(i+1)||[]).flat(),...(pl.boss?.group||[])].map(x=>x[0]).filter(id=>!sn.has(id))).size;return n?h('small',{style:{color:'#e3c98f'}},`圖鑑缺 ${n} 種`):null;};
 // 大地圖「可採」也寫成功率（幾種採集技能取最高的；第 339 輪）
 const gatherTag=(p,pl)=>{const got=[...new Set(p.skills.filter(s=>SKILLS[s.id]?.kind==='gather'&&pl.gather?.[s.id]).flatMap(s=>pl.gather[s.id].filter(i=>ITEMS[i].tier<=P.useLv(p,s.id))))].map(i=>ITEMS[i].name);
  const r=Math.max(0,...p.skills.filter(s=>SKILLS[s.id]?.kind==='gather'&&pl.gather?.[s.id]?.some(i=>ITEMS[i].tier<=P.useLv(p,s.id))).map(s=>Math.min(100,60+4*P.useLv(p,s.id))));
@@ -55,7 +57,7 @@ export function showMap(){
  const full=p.bag.length>=P.BAG_SIZE-2?`道具欄 ${p.bag.length}/${P.BAG_SIZE}，回城賣`:'';
  const nodes=PLACE_ORDER.filter(seen).map(id=>{const pl=PLACES[id],lock=lockReason(p,id);
   const town=TOWNS.includes(id);return h('button',{class:'node'+(town?' primary':''),style:{left:pl.x*100+'%',top:pl.y*100+'%'},disabled:!!lock,onclick:()=>town?go.town(id):enter(id)},
-   pl.name,h('small',{},lock||(pl.lv?`Lv${pl.lv[0]}～${pl.lv[1]}`+(pl.flag&&p.flags[pl.flag]?'・已平定':pl.boss&&pl.flag?'・有頭目':''):'城鎮')),!lock&&pl.lv?fitTag(p.lv,pl.lv):null,!lock&&pl.lv?affTag(p,pl):null,!lock&&pl.gather?gatherTag(p,pl):null,!lock&&(q=>q.length?h('small',{class:'quest'},`委託：${QUESTS[q[0]].name} ${P.questProgress(p,q[0])}/${QUESTS[q[0]].need.n}${q.length>1?`+${q.length-1}`:''}`):null)(questHere(p,id)),town&&care?h('small',{class:'quest'},care):null,town&&full?h('small',{class:'quest'},full):null,town&&rep(id)?h('small',{class:'quest'},`${rep(id)} 個委託可回報`):null,town&&promo(id)?h('small',{class:'quest'},`可以晉級為${pc.name}`):null);});
+   pl.name,h('small',{},lock||(pl.lv?`Lv${pl.lv[0]}～${pl.lv[1]}`+(pl.flag&&p.flags[pl.flag]?'・已平定':pl.boss&&pl.flag?'・有頭目':''):'城鎮')),!lock&&pl.lv?fitTag(p.lv,pl.lv):null,!lock&&pl.lv?affTag(p,pl):null,!lock&&pl.lv?newTag(p,pl):null,!lock&&pl.gather?gatherTag(p,pl):null,!lock&&(q=>q.length?h('small',{class:'quest'},`委託：${QUESTS[q[0]].name} ${P.questProgress(p,q[0])}/${QUESTS[q[0]].need.n}${q.length>1?`+${q.length-1}`:''}`):null)(questHere(p,id)),town&&care?h('small',{class:'quest'},care):null,town&&full?h('small',{class:'quest'},full):null,town&&rep(id)?h('small',{class:'quest'},`${rep(id)} 個委託可回報`):null,town&&promo(id)?h('small',{class:'quest'},`可以晉級為${pc.name}`):null);});
  go.refresh=showMap;mount(h('div',{class:'screen bg',style:{'--bg':'url(./assets/scenes/snow.webp)'}},hud(statusButton(p,t=>openStatus(t,showMap)),potButton(p,()=>openStatus('bag',showMap))),
   h('div',{class:'place-title'},h('h2',{},'法蘭王國'),h('span',{class:'small muted'},'點地名直接前往。')),
   h('div',{class:'map',html:svg},...nodes)));

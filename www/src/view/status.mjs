@@ -27,12 +27,12 @@ export function itemLine(id){const it=ITEMS[id],b=[];
  return b.join(' ');}
 
 // 收材料的委託寫哪裡採得到（第一個有這種材料的地方＋要哪種採集技能；第 89 輪）
-// 圖鑑清單：打倒過的寫名字，沒打過的寫？？？，都寫在哪裡出沒（第 349 輪）
+// 圖鑑清單：打倒過的寫名字和打倒幾隻，沒打過的寫？？？，都寫在哪裡出沒（第 349、353 輪）
 function monWhere(id){return Object.values(PLACES).filter(pl=>[...(pl.mons||[]),...Array.from({length:pl.floors||1},(_,i)=>pl.floorMons?.(i+1)||[]).flat(),...(pl.boss?.group||[])].some(m=>m[0]===id)).map(pl=>pl.name+(pl.boss?.group[0][0]===id?'（頭目）':'')).join('、');}
 // 打倒過的也寫種族、屬性、你打牠加減多少（同 core/battle.mjs；第 350 輪）
 const DEX_RACE={human:'人形',beast:'野獸',plant:'植物',undead:'不死',dragon:'龍',flying:'飛行',insect:'昆蟲',special:'特殊',metal:'金屬',demon:'邪魔'};
 function showDex(p){const seen=new Set(p.rec?.seen||[]),ids=Object.keys(MONSTERS);
- modal(`圖鑑 ${seen.size}/${ids.length}`,h('div',{class:'col'},...ids.map(id=>h('div',{class:'small'+(seen.has(id)?'':' muted')},seen.has(id)?h('b',{},MONSTERS[id].name):'？？？',seen.has(id)?`　${DEX_RACE[MONSTERS[id].race]||''}・${ELEMS.filter(k=>MONSTERS[id].elem?.[k]).map(k=>ELEM_NAMES[k]+MONSTERS[id].elem[k]).join('')||'無屬性'}・你打牠${(v=>(v>0?'+':'')+v)(Math.round(elemMod(p.elem,MONSTERS[id].elem)+raceMod('human',MONSTERS[id].race)))}%`:'',`　${monWhere(id)||'不明'}`))));}
+ modal(`圖鑑 ${seen.size}/${ids.length}`,h('div',{class:'col'},...ids.map(id=>h('div',{class:'small'+(seen.has(id)?'':' muted')},seen.has(id)?h('b',{},MONSTERS[id].name):'？？？',seen.has(id)?`　${DEX_RACE[MONSTERS[id].race]||''}・${ELEMS.filter(k=>MONSTERS[id].elem?.[k]).map(k=>ELEM_NAMES[k]+MONSTERS[id].elem[k]).join('')||'無屬性'}・你打牠${(v=>(v>0?'+':'')+v)(Math.round(elemMod(p.elem,MONSTERS[id].elem)+raceMod('human',MONSTERS[id].race)))}%`+(p.rec?.n?.[id]?`・打倒 ${p.rec.n[id]} 隻`:''):'',`　${monWhere(id)||'不明'}`))));}
 function whereGather(id){for(const pl of Object.values(PLACES))for(const [sk,l] of Object.entries(pl.gather||{}))if(l.includes(id))return `　${pl.name}用${SKILLS[sk]?.name||sk}採得到`;return '';}
 
 // 跟身上那件比：武器看攻擊、防具看防禦（第 95 輪：之前要自己記身上穿什麼）

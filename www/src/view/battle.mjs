@@ -34,10 +34,10 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
  vbank||=createVfxBank();
  return new Promise(resolve=>{
   const p=G.p,b=createBattle({party:P.partyUnits(p),captureRoom:P.petRoom(G.p),enemies,seed:(Math.random()*2**31)>>>0,canEscape});
-  // 委託要打的魔物名字後面標 ★（第 115 輪）
+  // 委託要打的魔物名字後面標 ★（第 115 輪）；圖鑑還沒有的標「・新」（第 354 輪）
   // 這場我方打出、受到的傷害合計，勝利結算寫（第 278 輪）
   const tl={out:0,in:0,by:{},hurt:{},took:{}};
-  const qMons=new Set(Object.keys(QUESTS).filter(id=>QUESTS[id].need.kill&&P.questOf(p,id)?.state==='active'&&P.questOf(p,id).kills<QUESTS[id].need.n).map(id=>QUESTS[id].need.kill)),nm=u=>u.name+(qMons.has(u.mon)?'★':'');
+  const qMons=new Set(Object.keys(QUESTS).filter(id=>QUESTS[id].need.kill&&P.questOf(p,id)?.state==='active'&&P.questOf(p,id).kills<QUESTS[id].need.n).map(id=>QUESTS[id].need.kill)),seen0=p.rec?.seen&&new Set(p.rec.seen),nm=u=>u.name+(qMons.has(u.mon)?'★':'')+(seen0&&u.mon&&!seen0.has(u.mon)?'・新':'');
   preloadMotion(bank(),b.units.map(u=>u.art)); // 戰鬥會用到所有動作，整張動作圖一開場就下載
   // 每個單位的畫面狀態
   // 橫向：敵左我右；直向（手機直拿）：照原作斜對角，敵在左上、我方在右下

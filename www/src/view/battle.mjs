@@ -335,7 +335,7 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    save();
    // 破了最高一擊紀錄寫出來（第一次不算；第 352 輪）
    if(G.newBest){lines.push(`新紀錄！最高一擊 ${G.newBest[1]}（${G.newBest[0]}）。`);G.newBest=null;}
-   if(G.newSeen){lines.push(`圖鑑新增 ${G.newSeen} 種（共 ${p.rec.seen.length}/${Object.keys(MONSTERS).length}）。`);G.newSeen=0;}
+   if(G.newSeen){const all=Object.keys(MONSTERS).length;lines.push(`圖鑑新增 ${G.newSeen} 種（共 ${p.rec.seen.length}/${all}）。`+(p.rec.seen.length>=all?'圖鑑全部收齊了，恭喜！':''));G.newSeen=0;}
    const box=h('div',{class:'col'},...lines.map(t=>h('div',{},t)));
    if(p.settings.auto&&!ups.length){
     // 自動戰鬥的結算只停 0.9 秒：抓到寵物、道具欄滿、任務完成、升級這類訊息另外用提示留久一點，免得一閃而過

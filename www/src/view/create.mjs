@@ -11,7 +11,7 @@ export function showTitle(){
  // 繼續鈕下面寫職業和在哪裡（第 342 輪）
  mount(h('div',{class:'screen bg title',style:{'--bg':'url(./assets/scenes/temple.webp)'}},
   h('h1',{},'魔力寶貝'),h('p',{class:'sub'},'法蘭王國篇'),
-  saved?h('button',{class:'primary',onclick:()=>{G.p=saved;try{go.town();}catch(e){toast('存檔有地方讀不懂：'+e.message,5000);}}},`繼續（${saved.name} Lv${saved.lv}）`,h('small',{},(()=>{try{return `${jobTitle(saved)}・在${PLACES[saved.dungeon?.place||saved.place]?.name||'法蘭城'}`;}catch{return '';}})())):null,
+  saved?h('button',{class:'primary',onclick:()=>{G.p=saved;try{go.town();}catch(e){toast('存檔有地方讀不懂：'+e.message,5000);}}},`繼續（${saved.name} Lv${saved.lv}）`,h('small',{},(()=>{try{const r=saved.rec;return `${jobTitle(saved)}・在${PLACES[saved.dungeon?.place||saved.place]?.name||'法蘭城'}`+(r?.win?`・${r.win} 勝${r.seen?.length?`・圖鑑 ${r.seen.length} 種`:''}`:'');}catch{return '';}})())):null,
   h('button',{class:saved?'':'primary',onclick:async()=>{if(saved&&!await ask('會覆蓋現在的存檔，確定重新開始？','重新開始'))return;showCreate();}},'新的旅程'),
   G.broken?h('p',{class:'small red'},'舊存檔讀不到，已另外備份起來（sanguo-cg-v1-broken），開新遊戲不會蓋掉它。'):null,
   h('p',{class:'small muted'},'試玩版：法蘭城、維諾亞村、就職、轉職、晉級。')));

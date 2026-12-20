@@ -364,7 +364,8 @@ async function board(redraw){
  // 可以回報的排最前，再來進行中、可以接、等級不夠，做完的最後（第 180 輪）
  const p=G.p,rk=id=>{const s=P.questOf(p,id);return !s?(p.lv<QUESTS[id].minLv?3:2):s.state==='done'?4:P.questProgress(p,id)>=QUESTS[id].need.n?0:1;},list=QUEST_ORDER.filter(id=>QUESTS[id].town===p.place).sort((a,b)=>rk(a)-rk(b));
  const status=id=>{const q=QUESTS[id],s=P.questOf(p,id),n=P.questProgress(p,id);
-  const pay=`報酬 ${q.reward.gold} 金${q.reward.item?`＋${ITEMS[q.reward.item[0]].name}`:''}、經驗 ${q.reward.exp}${p.lv<MAX_LEVEL?`（這級的 ${Math.round(100*q.reward.exp/(expFor(p.lv+1)-expFor(p.lv)))}%）`:''}`; // 接之前看得到報酬（第 86 輪）；經驗寫等於這級要的幾成（第 294 輪）
+  const pay=`報酬 ${q.reward.gold} 金${q.reward.item?`＋${ITEMS[q.reward.item[0]].name}`:''}、經驗 ${q.reward.exp}${p.lv<MAX_LEVEL?`（這級的 ${Math.round(100*q.reward.exp/(expFor(p.lv+1)-expFor(p.lv)))}%）`:''}`+(q.need.item?`（交出的${ITEMS[q.need.item].name}拿去賣只值 ${sellPrice(q.need.item)*q.need.n} 金）`:'');
+  // 接之前看得到報酬（第 86 輪）；經驗寫等於這級要的幾成（第 294 輪）；道具委託寫交出去的東西賣店值多少（第 365 輪）
   if(!s)return (p.lv<q.minLv?`要 ${q.minLv} 級（還差 ${q.minLv-p.lv} 級）`:'可以接')+(q.need.item&&P.countItem(p,q.need.item)?`・身上已有 ${Math.min(P.countItem(p,q.need.item),q.need.n)}/${q.need.n}`:'')+`・${pay}`+where(q);if(s.state==='done')return '已完成';return n>=q.need.n?`可以回報！・${pay}`:`進行中 ${n}/${q.need.n}・${pay}`+where(q);};
  // 進行中、可以回報的也寫報酬，上面一行寫各有幾個（第 219 輪）；還沒接的道具委託寫身上已有幾個（第 295 輪）
  // 委託寫去哪裡找（第 112 輪；第 179 輪：接之前也寫、洞窟每層和頭目都算）；地方後面寫怪的等級（第 293 輪）

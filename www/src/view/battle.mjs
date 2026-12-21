@@ -289,7 +289,8 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    // 主角離下一級還差多少、照這場的經驗大約再幾場（第 209 輪）；後面寫這場打了幾回合（第 273 輪）
    const need=expFor(p.lv+1)-p.exp,left=r.exp>0&&need>0&&p.lv<MAX_LEVEL?`，還差 ${need} 升 Lv${p.lv+1}（照這場約 ${Math.ceil(need/r.exp)} 場）`:'';
    // 隊裡不只一個人出手時寫誰打最多（第 326 輪）
-   lines.push(`經驗 +${r.exp}`+(ex.length?`（${ex.join('、')}）`:'')+left+`。這場打了 ${b.round} 回合，打出 ${tl.out}、受到 ${tl.in} 傷害`+((t=>t.length>1?`，打最多的是${U(t[0][0])?.name}（${Math.round(100*t[0][1]/tl.out)}%）`:'')(Object.entries(tl.by).sort((a,b)=>b[1]-a[1])))+((t=>t.length>1?`，挨打最多的是${U(t[0][0])?.name}（${Math.round(100*t[0][1]/tl.in)}%）`:'')(Object.entries(tl.took).sort((a,b)=>b[1]-a[1]))));
+   // 寵物不是打最多的也寫牠打了幾成（第 370 輪）
+   lines.push(`經驗 +${r.exp}`+(ex.length?`（${ex.join('、')}）`:'')+left+`。這場打了 ${b.round} 回合，打出 ${tl.out}、受到 ${tl.in} 傷害`+((t=>t.length>1?`，打最多的是${U(t[0][0])?.name}（${Math.round(100*t[0][1]/tl.out)}%）`+(e=>e&&e!==t[0]?`，${U(e[0]).name}打了 ${Math.round(100*e[1]/tl.out)}%`:'')(t.find(([k])=>U(k)?.kind==='pet')):'')(Object.entries(tl.by).sort((a,b)=>b[1]-a[1])))+((t=>t.length>1?`，挨打最多的是${U(t[0][0])?.name}（${Math.round(100*t[0][1]/tl.in)}%）`:'')(Object.entries(tl.took).sort((a,b)=>b[1]-a[1]))));
    // 升級那行之前被上面行尾的註解吃掉了，一直沒顯示；補回來並寫身上共有幾點沒配（第 195 輪）
    if(ups.length)lines.push(`升到 ${p.lv} 級！得到 ${ups.length*4} 點可以分配${p.freeBp>ups.length*4?`（共 ${p.freeBp} 點沒配）`:''}，在狀態裡加點。`);
    // 升級後剛好到了某個地方要的等級又沒別的限制：寫現在可以去了（第 263 輪）

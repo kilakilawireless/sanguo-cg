@@ -80,6 +80,8 @@ const hurt=p=>P.careTargets(p).filter(x=>injuryOf(x.o.inj)).length;
 // 晉級條件都達到：自己職業的師傅在的那棟也標（第 144 輪）
 const mentorAt=(b,p)=>b.in?.includes('job_'+p.job)||b.id==='clinic'&&MEDIC_JOBS.includes(p.job)||b.id==='workshop'&&GATHER_JOBS.includes(p.job)||b.id==='smithy'&&CRAFT_JOBS.includes(p.job);
 // 武器店、防具店有比身上好又買得起的：商店街磚上標幾個部位（第 318 輪；第 319 輪修成看商店街那棟）
+// 商店街買得起、比身上好、身上沒有的武器防具（晉級前後比對新解鎖的，第 380 輪）
+const shopBuy=p=>[...SHOPS.weapon.stock,...SHOPS.armor.stock].filter(x=>p.gold>=ITEMS[x].price&&P.betterGear(p,x)&&!P.countItem(p,x));
 const shopUp=p=>new Set([...SHOPS.weapon.stock,...SHOPS.armor.stock].filter(x=>p.gold>=ITEMS[x].price&&P.betterGear(p,x)&&!P.countItem(p,x)).map(x=>ITEMS[x].slot)).size;
 // 酒吧：隊伍沒滿、這座城有雇得起（或雇過）的傭兵（第 321 輪）
 const hireN=p=>OFFICER_ORDER.filter(id=>(OFFICERS[id].town||'luoyang')===p.place&&P.canRecruit(p,id).ok).length;
@@ -222,7 +224,7 @@ async function mentor(f,redraw){
    // 晉級後學過的技能上限變多少（第 286 輪）
    (u=>u.length?h('div',{class:'small muted'},`晉級後上限：${u.join('、')}`):null)(p.skills.map(s=>[s.id,P.capOf(p,s.id),skillCap(p.job,p.rank+1,s.id)]).filter(([,a,b])=>b>a).map(([id,a,b])=>`${SKILLS[id].name} ${a}→${b}`)))});
   // 晉級成功的訊息也寫哪些技能上限變了（第 287 輪）、手上這類武器能拿到幾級（第 379 輪）
-  if(go2){const c0=Object.fromEntries(p.skills.map(s=>[s.id,P.capOf(p,s.id)])),wp=P.weaponOf(p),w0=wp?gearCap(p.job,p.rank,wp)||0:0,r=P.promote(p),up=r.ok?p.skills.filter(s=>P.capOf(p,s.id)>c0[s.id]).map(s=>`${SKILLS[s.id].name} ${c0[s.id]}→${P.capOf(p,s.id)}`):[];if(up.length)r.msg+=`技能上限提高了：${up.join('、')}。`;if(r.ok&&wp&&(gearCap(p.job,p.rank,wp)||0)>w0)r.msg+=`${WEAPON_TYPE_NAMES[wp.type]||'武器'}現在可以拿到 ${gearCap(p.job,p.rank,wp)} 級（原本 ${w0} 級）。`;return done(r);}
+  if(go2){const c0=Object.fromEntries(p.skills.map(s=>[s.id,P.capOf(p,s.id)])),wp=P.weaponOf(p),w0=wp?gearCap(p.job,p.rank,wp)||0:0,b0=new Set(shopBuy(p)),r=P.promote(p),up=r.ok?p.skills.filter(s=>P.capOf(p,s.id)>c0[s.id]).map(s=>`${SKILLS[s.id].name} ${c0[s.id]}→${P.capOf(p,s.id)}`):[];if(up.length)r.msg+=`技能上限提高了：${up.join('、')}。`;if(r.ok&&wp&&(gearCap(p.job,p.rank,wp)||0)>w0)r.msg+=`${WEAPON_TYPE_NAMES[wp.type]||'武器'}現在可以拿到 ${gearCap(p.job,p.rank,wp)} 級（原本 ${w0} 級）。`;const nb=r.ok?shopBuy(p).filter(x=>!b0.has(x)):[];if(nb.length)r.msg+=`商店街多了 ${nb.length} 件買得起、比身上好的裝備：${nb.slice(0,3).map(x=>ITEMS[x].name).join('、')}${nb.length>3?'…':''}。`;return done(r);}
   return;
  }
  if(v==='chat')return say(f,CHAT[f.job]||(j.craft?`「${j.name}靠${SKILLS[j.main[0]].name}吃飯。技能等級越高，做得出越好的裝備；材料去野外採，或跟採集的人買。」`:'「好好修行。」'));

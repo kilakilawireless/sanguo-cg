@@ -3,7 +3,7 @@ import {h,mount,spriteCanvas,talk,toast,choose,modal,ask} from './ui.mjs';
 import {G,go,save,hud,repTitle} from '../game.mjs';
 import {openStatus,itemLine,vsWorn,potButton,statusButton} from './status.mjs';
 import * as P from '../core/player.mjs';
-import {JOBS,COMBAT_JOBS,GATHER_JOBS,CRAFT_JOBS,MEDIC_JOBS,CHANGE_FEE,PROMOTE_FEE,RANK_SKILL,skillCap} from '../data/jobs.mjs';
+import {JOBS,COMBAT_JOBS,GATHER_JOBS,CRAFT_JOBS,MEDIC_JOBS,CHANGE_FEE,PROMOTE_FEE,RANK_SKILL,skillCap,gearCap} from '../data/jobs.mjs';
 import {SKILLS,SKILL_SLOTS,SKILL_EXP} from '../data/skills.mjs';
 import {ITEMS,SHOPS,SLOTS,sellPrice,WEAPON_TYPE_NAMES} from '../data/items.mjs';
 import {expFor,MAX_LEVEL} from '../core/stats.mjs';
@@ -188,8 +188,8 @@ async function mentor(f,redraw){
  if(!mine)opts.push({label:p.job==='none'?`就職成為${j.ranks[0]}`:`轉職為${j.ranks[0]}（${CHANGE_FEE} 金）`,value:'join',note:j.gather||j.free?'不用推薦信':j.quiz?'要先答對問題':`要${ITEMS[j.letter]?.name||'推薦信'}`});
  if(j.quiz&&!mine)opts.push({label:'回答神父的問題',value:'quiz',disabled:!!p.flags.quizPassed});
  if(teach.length)opts.push({label:'學技能',value:'learn'});
- if(mine){const c=P.promoteCheck(p),miss=c.rows.filter(r=>!r[1]); // 選單上就看得到晉級還差什麼（第 102 輪）；條件達到時寫晉級後哪些技能上限提高（第 377 輪）
-  opts.push({label:c.rows.length?`晉級為${c.name}`:'晉級',value:'promote',note:!c.rows.length?c.msg:c.ok?'條件都達到了'+(u=>u.length?`，晉級後技能上限：${u.join('、')}`:'')(p.skills.map(s=>[s.id,P.capOf(p,s.id),skillCap(p.job,p.rank+1,s.id)||0]).filter(([,a,b])=>b>a).map(([id,a,b])=>`${SKILLS[id].name} ${a}→${b}`)):`還差：${miss.map(([n,,now])=>`${n}（${now}）`).join('、')}`});}
+ if(mine){const c=P.promoteCheck(p),miss=c.rows.filter(r=>!r[1]),wp=P.weaponOf(p),wcap=wp?[gearCap(p.job,p.rank,wp)||0,gearCap(p.job,p.rank+1,wp)||0]:null; // 選單上就看得到晉級還差什麼（第 102 輪）；條件達到時寫晉級後哪些技能上限提高（第 377 輪）、手上這類武器能拿到幾級（第 378 輪）
+  opts.push({label:c.rows.length?`晉級為${c.name}`:'晉級',value:'promote',note:!c.rows.length?c.msg:c.ok?'條件都達到了'+(u=>u.length?`，晉級後技能上限：${u.join('、')}`:'')(p.skills.map(s=>[s.id,P.capOf(p,s.id),skillCap(p.job,p.rank+1,s.id)||0]).filter(([,a,b])=>b>a).map(([id,a,b])=>`${SKILLS[id].name} ${a}→${b}`))+(wcap&&wcap[1]>wcap[0]?`；${WEAPON_TYPE_NAMES[wp.type]||'武器'}可以拿到 ${wcap[0]}→${wcap[1]} 級`:''):`還差：${miss.map(([n,,now])=>`${n}（${now}）`).join('、')}`});}
  opts.push({label:'聊聊',value:'chat'});
  const v=await choose(`${j.hall}・${j.mentor}`,opts,{text:mine?`「${P.jobTitle(p)}，修行得怎麼樣？」`:`「這裡是${j.hall}，教的是${j.name}的本事。」${jobBrief(j)}`});
  if(v==='join'){

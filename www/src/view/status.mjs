@@ -9,7 +9,7 @@ import {ITEMS,SLOTS,SLOT_NAMES,WEAPON_TYPE_NAMES,sellPrice} from '../data/items.
 // 盾、飾品只有文字版做得出來：主遊戲沒有這類道具時不列空格（第 67 輪）
 const HAS_SLOT=new Set(Object.values(ITEMS).map(it=>it.slot).filter(Boolean));
 import {SKILLS,SKILL_EXP,SKILL_SLOTS,weaponOk} from '../data/skills.mjs';
-import {JOBS,gearCap} from '../data/jobs.mjs';
+import {JOBS,gearCap,skillCap} from '../data/jobs.mjs';
 import {OFFICERS,PARTY_MAX} from '../data/officers.mjs';
 import {officerStats,officerUnit} from '../core/officer.mjs';
 import {partyOf,setPetOut,releasePet} from '../core/player.mjs';
@@ -193,7 +193,8 @@ export function openStatus(tab='stat',onChange){
      sk.lv>cap?h('div',{class:'small red'},cap?`現在的職業只能用到 Lv${cap}（等級沒掉）`:'現在的職業用不了（等級沒掉）'):null, // 轉職不降級（Leo 2026-10-29），戰鬥時壓到上限
      cap&&!weaponOk({weaponType:weaponOf(p)?.type},sk.id)?h('div',{class:'small red'},`手上的武器用不了，要拿${d.weapons.map(w=>WEAPON_TYPE_NAMES[w]||'空手').join('、')}`):null, // 換武器後看得出哪些招不能放（第 83 輪）
      h('div',{class:'small'},d.desc(use)),
-     h('div',{class:'row small'},sk.lv<cap&&next?['經驗 ',bar(sk.exp,next,'#d6a84a'),` ${sk.exp}/${next}`,skillEta(sk,next)]:h('span',{class:'muted'},'已達上限'),h('span',{class:'grow'}),
+     // 練到上限的寫晉級後可以練到幾級（第 375 輪）
+     h('div',{class:'row small'},sk.lv<cap&&next?['經驗 ',bar(sk.exp,next,'#d6a84a'),` ${sk.exp}/${next}`,skillEta(sk,next)]:h('span',{class:'muted'},'已達上限'+(n=>cap&&sk.lv>=cap&&n>cap?`，晉級後可練到 Lv${n}`:'')(skillCap(p.job,p.rank+1,sk.id)||0)),h('span',{class:'grow'}),
       d.kind==='field'?h('span',{class:'muted'},fieldNeed(sk.id)+'　'):null,
       // 選對象時寫耗魔、夠用幾次（第 310 輪）
       d.kind==='field'?h('button',{class:'small',disabled:p.mp<d.mp(use),onclick:async()=>{const ref=await choose(`${d.name}・對誰用`,careTargets(p).map(x=>({label:x.name,value:x.ref,note:`生命 ${x.o.hp}/${x.max}${x.o.inj?`　受傷 ${x.o.inj}`:''}${fieldGain(sk.id,x)}`})),{text:`每次耗魔 ${d.mp(use)}，你的魔力 ${p.mp}（夠用 ${Math.floor(p.mp/Math.max(1,d.mp(use)))} 次）。`});if(!ref)return;const r=useFieldSkill(p,sk.id,ref);toast(r.msg+(r.ok?fieldLeft(p,sk.id):""));done();}},'使用'):null,

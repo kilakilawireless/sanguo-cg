@@ -82,6 +82,8 @@ const mentorAt=(b,p)=>b.in?.includes('job_'+p.job)||b.id==='clinic'&&MEDIC_JOBS.
 // 武器店、防具店有比身上好又買得起的：商店街磚上標幾個部位（第 318 輪；第 319 輪修成看商店街那棟）
 // 商店街買得起、比身上好、身上沒有的武器防具（晉級前後比對新解鎖的，第 380 輪）
 const shopBuy=p=>[...SHOPS.weapon.stock,...SHOPS.armor.stock].filter(x=>p.gold>=ITEMS[x].price&&P.betterGear(p,x)&&!P.countItem(p,x));
+// 晉級後（付完晉級費）才多出來的 shopBuy：晉級選單先預告（第 381 輪）
+const shopAfter=p=>{const b0=new Set(shopBuy(p)),r=p.rank,g=p.gold;try{p.rank++;p.gold-=PROMOTE_FEE[p.rank]||0;return shopBuy(p).filter(x=>!b0.has(x));}finally{p.rank=r;p.gold=g;}};
 const shopUp=p=>new Set([...SHOPS.weapon.stock,...SHOPS.armor.stock].filter(x=>p.gold>=ITEMS[x].price&&P.betterGear(p,x)&&!P.countItem(p,x)).map(x=>ITEMS[x].slot)).size;
 // 酒吧：隊伍沒滿、這座城有雇得起（或雇過）的傭兵（第 321 輪）
 const hireN=p=>OFFICER_ORDER.filter(id=>(OFFICERS[id].town||'luoyang')===p.place&&P.canRecruit(p,id).ok).length;
@@ -191,7 +193,7 @@ async function mentor(f,redraw){
  if(j.quiz&&!mine)opts.push({label:'回答神父的問題',value:'quiz',disabled:!!p.flags.quizPassed});
  if(teach.length)opts.push({label:'學技能',value:'learn'});
  if(mine){const c=P.promoteCheck(p),miss=c.rows.filter(r=>!r[1]),wp=P.weaponOf(p),wcap=wp?[gearCap(p.job,p.rank,wp)||0,gearCap(p.job,p.rank+1,wp)||0]:null; // 選單上就看得到晉級還差什麼（第 102 輪）；條件達到時寫晉級後哪些技能上限提高（第 377 輪）、手上這類武器能拿到幾級（第 378 輪）
-  opts.push({label:c.rows.length?`晉級為${c.name}`:'晉級',value:'promote',note:!c.rows.length?c.msg:c.ok?'條件都達到了'+(u=>u.length?`，晉級後技能上限：${u.join('、')}`:'')(p.skills.map(s=>[s.id,P.capOf(p,s.id),skillCap(p.job,p.rank+1,s.id)||0]).filter(([,a,b])=>b>a).map(([id,a,b])=>`${SKILLS[id].name} ${a}→${b}`))+(wcap&&wcap[1]>wcap[0]?`；${WEAPON_TYPE_NAMES[wp.type]||'武器'}可以拿到 ${wcap[0]}→${wcap[1]} 級`:''):`還差：${miss.map(([n,,now])=>`${n}（${now}）`).join('、')}`});}
+  opts.push({label:c.rows.length?`晉級為${c.name}`:'晉級',value:'promote',note:!c.rows.length?c.msg:c.ok?'條件都達到了'+(u=>u.length?`，晉級後技能上限：${u.join('、')}`:'')(p.skills.map(s=>[s.id,P.capOf(p,s.id),skillCap(p.job,p.rank+1,s.id)||0]).filter(([,a,b])=>b>a).map(([id,a,b])=>`${SKILLS[id].name} ${a}→${b}`))+(wcap&&wcap[1]>wcap[0]?`；${WEAPON_TYPE_NAMES[wp.type]||'武器'}可以拿到 ${wcap[0]}→${wcap[1]} 級`:'')+(n=>n?`；商店街會多 ${n} 件買得起、比身上好的裝備`:'')(shopAfter(p).length):`還差：${miss.map(([n,,now])=>`${n}（${now}）`).join('、')}`});}
  opts.push({label:'聊聊',value:'chat'});
  const v=await choose(`${j.hall}・${j.mentor}`,opts,{text:mine?`「${P.jobTitle(p)}，修行得怎麼樣？」`:`「這裡是${j.hall}，教的是${j.name}的本事。」${jobBrief(j)}`});
  if(v==='join'){

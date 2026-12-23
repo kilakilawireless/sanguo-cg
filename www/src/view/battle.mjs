@@ -282,7 +282,9 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    // 出戰中的寵物記一起打贏幾場（x.wins，寵物頁顯示；第 371 輪）；隊裡的傭兵也記（第 372 輪）
    {const rc=(p.rec||={win:0,lose:0,run:0,kills:0});if(tl.top&&tl.top[1]>(rc.best?.[1]||0)){if(rc.best&&b.over==='win')G.newBest=tl.top;rc.best=tl.top;}if(b.over==='win'){rc.win++;{const po=P.petOutOf(p);if(po)po.wins=(po.wins||0)+1;for(const id of p.party||[]){const o=p.officers?.[id];if(o)o.wins=(o.wins||0)+1;}}rc.kills+=foes(b).length;const sn=new Set(rc.seen||[]),n0=sn.size;const kn=(rc.n||={});for(const u of foes(b))if(u.mon){sn.add(u.mon);kn[u.mon]=(kn[u.mon]||0)+1;}rc.seen=[...sn];if(sn.size>n0)G.newSeen=sn.size-n0;}else if(b.over==='lose')rc.lose++;else if(b.over==='escaped')rc.run++;
    // 每個地點最後一場是第幾場（地圖節點寫幾場前來過；第 382 輪）
-   {const at=p.dungeon?.place||p.place;if(at)(rc.at||={})[at]=rc.win+rc.lose+rc.run;}}
+   {const at=p.dungeon?.place||p.place,n=rc.win+rc.lose+rc.run;if(at)(rc.at||={})[at]=n;
+   // 出戰的寵物也記最後一場是第幾場（寵物頁寫幾場前出戰；第 383 輪）
+   const po=P.petOutOf(p);if(po)po.at=n;}}
    // 輸了記下撐了幾回合、敵人還剩幾成生命，給野外的提示用（第 274 輪）
    if(b.over==='lose'){const fs=foes(b);G.lastLoss={round:b.round,left:Math.round(100*fs.reduce((a,u)=>a+Math.max(0,u.alive?u.hp:0),0)/Math.max(1,fs.reduce((a,u)=>a+u.maxHp,0))),out:tl.out,top:(t=>t&&U(t[0])&&tl.in?`${U(t[0]).name}（${Math.round(100*t[1]/tl.in)}%）`:'')(Object.entries(tl.hurt).sort((a,b)=>b[1]-a[1])[0])};banner={text:'全軍覆沒……',t0:clock};await wait(1200);save();return resolve('lose');}
    if(b.over==='escaped'){save();toast([`逃走了，這場打了 ${b.round} 回合。`,...hurtLines].join('　'),hurtLines.length?3000:1800);await wait(300);return resolve('escaped');}

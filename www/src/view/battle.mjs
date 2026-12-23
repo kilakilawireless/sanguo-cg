@@ -284,7 +284,9 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    // 每個地點最後一場是第幾場（地圖節點寫幾場前來過；第 382 輪）
    {const at=p.dungeon?.place||p.place,n=rc.win+rc.lose+rc.run;if(at)(rc.at||={})[at]=n;
    // 出戰的寵物也記最後一場是第幾場（寵物頁寫幾場前出戰；第 383 輪）
-   const po=P.petOutOf(p);if(po)po.at=n;}}
+   const po=P.petOutOf(p);if(po)po.at=n;
+   // 同行的傭兵也記（酒吧寫幾場前一起出戰過；第 385 輪）
+   for(const id of p.party||[]){const o=p.officers?.[id];if(o)o.at=n;}}}
    // 輸了記下撐了幾回合、敵人還剩幾成生命，給野外的提示用（第 274 輪）
    if(b.over==='lose'){const fs=foes(b);G.lastLoss={round:b.round,left:Math.round(100*fs.reduce((a,u)=>a+Math.max(0,u.alive?u.hp:0),0)/Math.max(1,fs.reduce((a,u)=>a+u.maxHp,0))),out:tl.out,top:(t=>t&&U(t[0])&&tl.in?`${U(t[0]).name}（${Math.round(100*t[1]/tl.in)}%）`:'')(Object.entries(tl.hurt).sort((a,b)=>b[1]-a[1])[0])};banner={text:'全軍覆沒……',t0:clock};await wait(1200);save();return resolve('lose');}
    if(b.over==='escaped'){save();toast([`逃走了，這場打了 ${b.round} 回合。`,...hurtLines].join('　'),hurtLines.length?3000:1800);await wait(300);return resolve('escaped');}

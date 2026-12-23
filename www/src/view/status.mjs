@@ -75,9 +75,9 @@ const leftOf=id=>{const n=G.p.bag.filter(x=>x.id===id).reduce((a,x)=>a+(x.n||1),
 // 受傷的寵物、傭兵寫醫院治好要多少（第 222 輪）
 const cureTag=o=>o.inj>0?h('span',{class:'small muted'},` 治傷 ${treatCost(o.inj,o.lv)} 金`):null;
 const petSortOf=()=>G.p.settings?.petSort||'';
-// 沒在出戰的寵物寫幾場前出戰過（x.at；第 383 輪）
+// 沒在出戰的寵物寫幾場前出戰過（x.at；第 383 輪）；排序多「最久沒出戰的在前」，沒出戰過的最前面（第 384 輪）
 // 寵物排序多「打贏最多的在前」、放生確認寫一起打贏過幾場（第 373 輪）
-const petOrder=a=>{const petSort=petSortOf();return petSort==='grade'?[...a].sort((x,y)=>gradeSum(y)-gradeSum(x)):petSort==='lv'?[...a].sort((x,y)=>y.lv-x.lv):petSort==='wins'?[...a].sort((x,y)=>(y.wins||0)-(x.wins||0)):a;};
+const petOrder=a=>{const petSort=petSortOf();return petSort==='grade'?[...a].sort((x,y)=>gradeSum(y)-gradeSum(x)):petSort==='lv'?[...a].sort((x,y)=>y.lv-x.lv):petSort==='wins'?[...a].sort((x,y)=>(y.wins||0)-(x.wins||0)):petSort==='idle'?[...a].sort((x,y)=>(x.at??-1)-(y.at??-1)):a;};
 const nextLv=(a,b)=>{const N={maxHp:'生命',maxMp:'魔力',atk:'攻擊',def:'防禦',agi:'敏捷',spr:'精神',rec:'回復',matk:'魔攻'},d=Object.keys(N).map(k=>[k,(b[k]||0)-(a[k]||0)]).filter(([,v])=>v);
  return d.length?h('div',{class:'small muted'},'升一級：'+d.map(([k,v])=>`${N[k]}${v>0?'+':''}${v}`).join(' ')):null;};
 // 藥瓶數＋隊裡最低生命比例，點了開道具頁（野外第 150／164 輪，大地圖第 167 輪，城裡第 170 輪）
@@ -156,7 +156,7 @@ export function openStatus(tab='stat',onChange){
   }else if(cur==='pet'){
    const RACE={human:'人形',beast:'野獸',plant:'植物',undead:'不死',dragon:'龍',flying:'飛行',insect:'昆蟲',special:'特殊',metal:'金屬',demon:'邪魔'};
    body=h('div',{class:'col'},h('div',{class:'small muted'},`寵物 ${p.pets.length}/${PET_MAX}。戰鬥中用「捕捉」抓怪物，血越少越好抓。帶寵物出戰時，你每回合行動一次，寵物也行動一次。`),
-    p.pets.length>1?h('div',{class:'row small'},'排序：',...[['','抓到順序'],['grade','檔次高的在前'],['lv','等級高的在前'],['wins','打贏最多的在前']].map(([k,n])=>h('button',{class:'small'+(petSortOf()===k?' on':''),onclick:()=>{(p.settings||={}).petSort=k;done();}},n))):null,
+    p.pets.length>1?h('div',{class:'row small'},'排序：',...[['','抓到順序'],['grade','檔次高的在前'],['lv','等級高的在前'],['wins','打贏最多的在前'],['idle','最久沒出戰的在前']].map(([k,n])=>h('button',{class:'small'+(petSortOf()===k?' on':''),onclick:()=>{(p.settings||={}).petSort=k;done();}},n))):null,
     ...petOrder(p.pets).map(x=>{const t=petStats(x),out=p.petOut===x.uid,m=MONSTERS[x.mon];return h('div',{class:'panel col'},
      h('div',{class:'row'},h('b',{class:'gold grow'},`${x.name} Lv${x.lv}`,injTag(x.inj),cureTag(x)),h('span',{class:'small muted'},`${RACE[m.race]}　檔次合計 ${gradeSum(x)}`,(o=>o.length&&o.every(y=>gradeSum(y)<gradeSum(x))?h('span',{class:'green'},'・同種最好'):null)(p.pets.filter(y=>y.mon===x.mon&&y.uid!==x.uid)),PLACES[x.from]?`・在${PLACES[x.from].name}抓的`:'',x.wins?`・一起打贏 ${x.wins} 場`:'',!out&&x.at!=null?(k=>k>0?`・${k} 場前出戰過`:'・剛出戰過')(((p.rec?.win||0)+(p.rec?.lose||0)+(p.rec?.run||0))-x.at):''),
       h('button',{class:out?'on':'',onclick:()=>{setPetOut(p,x.uid);done();}},out?'出戰中':'出戰'),

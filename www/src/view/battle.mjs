@@ -281,6 +281,8 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    // 記總戰績：勝、敗、逃、打倒幾隻（狀態頁顯示；第 346 輪）；我方最高一擊是誰打的、多少（第 347 輪）；打倒過的種類 seen 當圖鑑（第 348 輪）
    // 出戰中的寵物記一起打贏幾場（x.wins，寵物頁顯示；第 371 輪）；隊裡的傭兵也記（第 372 輪）
    {const rc=(p.rec||={win:0,lose:0,run:0,kills:0});if(tl.top&&tl.top[1]>(rc.best?.[1]||0)){if(rc.best&&b.over==='win')G.newBest=tl.top;rc.best=tl.top;}if(b.over==='win'){rc.win++;{const po=P.petOutOf(p);if(po)po.wins=(po.wins||0)+1;for(const id of p.party||[]){const o=p.officers?.[id];if(o)o.wins=(o.wins||0)+1;}}rc.kills+=foes(b).length;const sn=new Set(rc.seen||[]),n0=sn.size;const kn=(rc.n||={});for(const u of foes(b))if(u.mon){sn.add(u.mon);kn[u.mon]=(kn[u.mon]||0)+1;}rc.seen=[...sn];if(sn.size>n0)G.newSeen=sn.size-n0;}else if(b.over==='lose')rc.lose++;else if(b.over==='escaped')rc.run++;
+   // 這趟出城輸、逃的也記（回城總結用；第 390 輪）
+   if(b.over==='lose'||b.over==='escaped'){const t=(G.trip||={n:0,exp:0,v:0}),k=b.over==='lose'?'lose':'run';t[k]=(t[k]||0)+1;}
    // 每個地點最後一場是第幾場（地圖節點寫幾場前來過；第 382 輪）
    {const at=p.dungeon?.place||p.place,n=rc.win+rc.lose+rc.run;if(at)(rc.at||={})[at]=n;
    // 出戰的寵物也記最後一場是第幾場（寵物頁寫幾場前出戰；第 383 輪）

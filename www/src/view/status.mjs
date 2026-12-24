@@ -54,7 +54,8 @@ const plusOne=(p,s,k)=>{const q=structuredClone(p);if(!allocBp(q,k,1).ok)return 
  return ['maxHp','maxMp','atk','def','agi','spr','rec'].map(x=>[x,t[x]-s[x]]).filter(([,d])=>d).map(([x,d])=>`${STAT_NAMES[x==='maxHp'?'hp':x==='maxMp'?'mp':x]}${d>0?'+':''}${d}`).join(' ');};
 // 寵物、傭兵的經驗條：這一級走到哪、還差多少（第 116 輪）
 // g＝上一場拿的經驗（G.last，不存檔）：照它估再幾場升級（第 214 輪）
-const expRow=(x,g)=>{const a=expFor(x.lv),z=expFor(x.lv+1),left=Math.max(0,z-x.exp);return h('div',{class:'row small'},'經驗 ',bar(x.exp-a,z-a,'#d6a84a'),h('span',{class:'muted'},` 還差 ${left} 升 Lv${x.lv+1}${g>0&&left?`（照上一場約 ${Math.ceil(left/g)} 場）`:''}`));};
+// 主角照最近幾場贏的平均經驗算還要幾場（p.rec.xp；第 392 輪），寵物、傭兵照上一場
+const expRow=(x,g,n=1)=>{const a=expFor(x.lv),z=expFor(x.lv+1),left=Math.max(0,z-x.exp);return h('div',{class:'row small'},'經驗 ',bar(x.exp-a,z-a,'#d6a84a'),h('span',{class:'muted'},` 還差 ${left} 升 Lv${x.lv+1}${g>0&&left?`（照${n>1?`最近 ${n} 場平均 ${Math.round(g)} 經驗`:'上一場'}約 ${Math.ceil(left/g)} 場）`:''}`));};
 // 寵物、傭兵升下一級會多多少（成長是固定的；第 153 輪）
 // 寵物、傭兵的技能寫耗魔、現在夠放幾次（第 312、313 輪）
 const skMp=(s,mp)=>{const d=SKILLS[s.id],c=typeof d.mp==='function'?d.mp(s.lv):0;return `${d.name} Lv${s.lv}${c>0?`（耗魔 ${c}，現在夠放 ${Math.floor(mp/c)} 次）`:''}`;};
@@ -104,7 +105,7 @@ export function openStatus(tab='stat',onChange){
    body=h('div',{class:'col'},
     h('div',{},h('b',{class:'gold'},p.name),` Lv${p.lv}　${jobTitle(p)}　稱號「${repTitle(p)}」`),
     injuryOf(p.inj)?h('div',{class:'small'},injTag(p.inj),` 受傷程度 ${p.inj}：戰鬥時攻擊、防禦、敏捷、精神、回復 −${Math.round(injuryOf(p.inj).down*100)}%，到醫院治傷（${treatCost(p.inj,p.lv)} 金）。`):null,
-    expRow(p,G.last?.p),h('div',{class:'small muted'},`聲望 ${p.job==='none'?'（遊民不累積）':p.rep}`+(r=>r&&(r.win||r.lose||r.run)?`・戰績 ${r.win} 勝 ${r.lose} 敗${r.run?` 逃 ${r.run}`:''}（勝率 ${Math.round(100*r.win/Math.max(1,r.win+r.lose+r.run))}%）、打倒 ${r.kills} 隻${r.best?`、最高一擊 ${r.best[1]}（${r.best[0]}）`:''}${r.seen?.length?`、圖鑑 ${r.seen.length}/${Object.keys(MONSTERS).length} 種`:''}`:'')(p.rec),p.rec?.seen?.length?h('button',{class:'small',onclick:()=>showDex(p)},'看圖鑑'):null), // 主角經驗也畫成條（第 118 輪）
+    (xs=>xs.length>1?expRow(p,xs.reduce((a,b)=>a+b,0)/xs.length,xs.length):expRow(p,G.last?.p))(p.rec?.xp||[]),h('div',{class:'small muted'},`聲望 ${p.job==='none'?'（遊民不累積）':p.rep}`+(r=>r&&(r.win||r.lose||r.run)?`・戰績 ${r.win} 勝 ${r.lose} 敗${r.run?` 逃 ${r.run}`:''}（勝率 ${Math.round(100*r.win/Math.max(1,r.win+r.lose+r.run))}%）、打倒 ${r.kills} 隻${r.best?`、最高一擊 ${r.best[1]}（${r.best[0]}）`:''}${r.seen?.length?`、圖鑑 ${r.seen.length}/${Object.keys(MONSTERS).length} 種`:''}`:'')(p.rec),p.rec?.seen?.length?h('button',{class:'small',onclick:()=>showDex(p)},'看圖鑑'):null), // 主角經驗也畫成條（第 118 輪）
     // 晉級還差什麼（第 147 輪）
     (c=>c.rows.length?h('div',{class:'small'+(c.ok?' green':'')},c.ok?`晉級條件都達到了，回城找師傅晉級為${c.name}。`:`晉級為${c.name}還差：`+c.rows.filter(r=>!r[1]).map(([n,,now])=>`${n}（${now}）`).join('、')):null)(promoteCheck(p)),
     h('div',{class:'small'},'屬性：',ELEMS.filter(k=>p.elem[k]).map(k=>`${ELEM_NAMES[k]}${p.elem[k]}`).join(' ')),

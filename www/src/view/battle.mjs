@@ -310,6 +310,8 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    // 撿到比身上好的裝備也寫出來（第 231 輪）
    const cv=gotIds.filter(id=>ITEMS[id].kind==='crystal').reduce((t,id)=>t+sellPrice(id),0),bagCv=p.bag.filter(x=>ITEMS[x.id].kind==='crystal').reduce((t,x)=>t+sellPrice(x.id)*x.n,0);
    if(got.length)lines.push(`得到 ${got.join('、')}`+(cv?`（魔石值 ${cv} 金，身上魔石共值 ${bagCv} 金）`:''));const up=[...new Set(gotIds)].filter(id=>ITEMS[id].slot&&P.betterGear(p,id));if(up.length)lines.push(`${up.map(id=>ITEMS[id].name).join('、')}比身上的好，到狀態→裝備換上。`);if(lost.length)lines.push(`道具欄滿了，丟下 ${lost.join('、')}${lostV?`（值 ${lostV} 金）`:''}。回城到道具店賣掉，或在狀態→道具丟掉便宜的東西騰位置。`);
+   // 這趟出城（showTown 清掉 G.trip）贏了幾場、共拿多少經驗和多少錢的東西（第 387 輪）
+   {const t=(G.trip||={n:0,exp:0,v:0});t.n++;t.exp+=r.exp;t.v+=gotIds.reduce((a,id)=>a+sellPrice(id),0);if(t.n>1)lines.push(`這趟出城贏了 ${t.n} 場，共拿 ${t.exp} 經驗、值 ${t.v} 金的東西。`);}
    // 抓到已經有的種類時，比一下手上同種最好的那隻檔次（第 255 輪）
    const sameBest=x=>{const o=p.pets.filter(y=>y.mon===x.mon&&y.uid!==x.uid);if(!o.length)return '';const g=Math.max(...o.map(gradeSum)),d=gradeSum(x)-g;return `，手上同種最好的 ${g}${d>0?`，這隻高 ${d}`:d<0?`，這隻低 ${-d}`:'，一樣'}`;};
    // 捕捉到的寵物記在哪裡抓的（x.from＝地點 id，寵物頁顯示；第 363 輪）

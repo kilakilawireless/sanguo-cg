@@ -106,7 +106,10 @@ const TOWN_FAC={luoyang:FAC,changan:[{...F('clinic'),who:'維諾亞的醫生'},{
 
 // 晉級任務做完後：直接列出還差哪幾項（數字跟導師那裡的晉級條件同一份，不會寫錯）
 export function showTown(id){
- const p=G.p;if(!TOWN_FAC[id])id=TOWN_FAC[p.place]?p.place:'luoyang';p.place=id;G.trip=null;save();const FAC=TOWN_FAC[id];
+ const p=G.p;if(!TOWN_FAC[id])id=TOWN_FAC[p.place]?p.place:'luoyang';p.place=id;
+ // 回城時 toast 這趟出城的總結再清掉（G.trip 由 battle.mjs 累計；第 388 輪）
+ if(G.trip?.n){const t=G.trip;setTimeout(()=>toast(`回到城裡。這趟出城贏了 ${t.n} 場，共拿 ${t.exp} 經驗、值 ${t.v} 金的東西。`,3500),300);}
+ G.trip=null;save();const FAC=TOWN_FAC[id];
  const draw=()=>root.replaceChildren(
   hud(h('button',{class:p.settings.townList?'on':'',onclick:()=>{p.settings.townList=!p.settings.townList;save();draw();}},'清單'),statusButton(p,t=>openStatus(t,draw)),potButton(p,()=>openStatus('bag',draw)),h('button',{class:'primary',onclick:()=>leaveTown(draw)},'出城')),
   placeTitle(p,id,FAC),

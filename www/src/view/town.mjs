@@ -107,8 +107,8 @@ const TOWN_FAC={luoyang:FAC,changan:[{...F('clinic'),who:'維諾亞的醫生'},{
 // 晉級任務做完後：直接列出還差哪幾項（數字跟導師那裡的晉級條件同一份，不會寫錯）
 export function showTown(id){
  const p=G.p;if(!TOWN_FAC[id])id=TOWN_FAC[p.place]?p.place:'luoyang';p.place=id;
- // 回城時 toast 這趟出城的總結再清掉（G.trip 由 battle.mjs 累計；第 388 輪）
- if(G.trip?.n||G.trip?.run||G.trip?.lose){const t=G.trip;setTimeout(()=>toast(`回到城裡。這趟出城贏了 ${t.n} 場${t.run?`、逃了 ${t.run} 場`:''}${t.lose?`、輸了 ${t.lose} 場`:''}，共拿 ${t.exp} 經驗、值 ${t.v} 金的東西${t.lv?`，升了 ${t.lv} 級`:''}${t.cap?`，抓到 ${t.cap} 隻寵物`:''}。`,3500),300);}
+ // 回城時 toast 這趟出城的總結再清掉（G.trip 由 battle.mjs 累計；第 388 輪）；留一份 G.lastTrip 給醫院比花費（第 391 輪）
+ if(G.trip?.n||G.trip?.run||G.trip?.lose){const t=G.trip;G.lastTrip={...t,who:p};setTimeout(()=>toast(`回到城裡。這趟出城贏了 ${t.n} 場${t.run?`、逃了 ${t.run} 場`:''}${t.lose?`、輸了 ${t.lose} 場`:''}，共拿 ${t.exp} 經驗、值 ${t.v} 金的東西${t.lv?`，升了 ${t.lv} 級`:''}${t.cap?`，抓到 ${t.cap} 隻寵物`:''}。`,3500),300);}
  G.trip=null;save();const FAC=TOWN_FAC[id];
  const draw=()=>root.replaceChildren(
   hud(h('button',{class:p.settings.townList?'on':'',onclick:()=>{p.settings.townList=!p.settings.townList;save();draw();}},'清單'),statusButton(p,t=>openStatus(t,draw)),potButton(p,()=>openStatus('bag',draw)),h('button',{class:'primary',onclick:()=>leaveTown(draw)},'出城')),
@@ -140,7 +140,7 @@ async function visit(f,redraw){
    {label:'拜師學醫',value:'medic',note:'醫生（治療）、護士（急救），不用推薦信'},
   ],{text:`「哪裡不舒服？」金錢 ${p.gold}`});
   // 補完寫花了多少、還剩多少（第 109 輪）；寵物有補到也寫（第 282 輪）；還有人受傷也寫（第 304 輪）
-  if(['all','hp','treat'].includes(v)){const g0=p.gold,pn=v==='treat'?0:(p.pets||[]).filter(x=>{const t=petStats(x);return x.hp<t.maxHp||(v==='all'&&x.mp<t.maxMp);}).length,r=v==='treat'?P.treatAll(p):P.rest(p,v);if(r.ok&&pn)r.msg+=`寵物 ${pn} 隻也免費補好了。`;if(r.ok&&g0>p.gold)r.msg+=`（花了 ${g0-p.gold} 金，還剩 ${p.gold} 金）`;if(r.ok&&v!=='treat')r.msg+=restLeft(p,v);const il=r.ok?P.injuredCosts(p):[];if(il.length)r.msg+=v==='treat'?`還有 ${il.length} 人的傷沒治好（${P.treatAllCost(p)} 金）。`:`補血補不好受的傷，還有 ${il.length} 人受傷，按「治傷」（${P.treatAllCost(p)} 金）。`;return done(r);}
+  if(['all','hp','treat'].includes(v)){const g0=p.gold,pn=v==='treat'?0:(p.pets||[]).filter(x=>{const t=petStats(x);return x.hp<t.maxHp||(v==='all'&&x.mp<t.maxMp);}).length,r=v==='treat'?P.treatAll(p):P.rest(p,v);if(r.ok&&pn)r.msg+=`寵物 ${pn} 隻也免費補好了。`;if(r.ok&&g0>p.gold)r.msg+=`（花了 ${g0-p.gold} 金，還剩 ${p.gold} 金`+(G.lastTrip?.who===p&&G.lastTrip.v>0?`；約是上趟出城撿到的東西（值 ${G.lastTrip.v} 金）的 ${Math.round(100*(g0-p.gold)/G.lastTrip.v)}%`:'')+'）';if(r.ok&&v!=='treat')r.msg+=restLeft(p,v);const il=r.ok?P.injuredCosts(p):[];if(il.length)r.msg+=v==='treat'?`還有 ${il.length} 人的傷沒治好（${P.treatAllCost(p)} 金）。`:`補血補不好受的傷，還有 ${il.length} 人受傷，按「治傷」（${P.treatAllCost(p)} 金）。`;return done(r);}
   if(v==='medic'){const j=await choose(`${f.name}・拜師`,MEDIC_JOBS.map(id=>({label:`${JOBS[id].mentor}（${JOBS[id].name}）`,value:id,note:teachNote(p,id)})));if(j)return mentor({id:'job_'+j,job:j,name:f.name,who:JOBS[j].mentor,art:MENTOR_ART[j]},redraw);return;}
   if(v==='pk'){if(p.gold<ITEMS.painkiller.price)return say(f,'「錢不夠喔。」');if(!P.addItem(p,'painkiller'))return say(f,'「你的道具欄滿了。」');p.gold-=ITEMS.painkiller.price;return done({msg:'「止痛藥給你。職業公會那邊有個受了傷的士兵，好像正需要。」'});}
   return;

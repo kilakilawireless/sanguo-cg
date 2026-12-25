@@ -56,6 +56,8 @@ const plusOne=(p,s,k)=>{const q=structuredClone(p);if(!allocBp(q,k,1).ok)return 
 // g＝上一場拿的經驗（G.last，不存檔）：照它估再幾場升級（第 214 輪）
 // 主角照最近幾場贏的平均經驗算還要幾場（p.rec.xp；第 392 輪），寵物、傭兵照上一場
 const expRow=(x,g,n=1,where='')=>{const a=expFor(x.lv),z=expFor(x.lv+1),left=Math.max(0,z-x.exp);return h('div',{class:'row small'},'經驗 ',bar(x.exp-a,z-a,'#d6a84a'),h('span',{class:'muted'},` 還差 ${left} 升 Lv${x.lv+1}${g>0&&left?`（照${n>1?`${where?`在${where}`:''}最近 ${n} 場平均 ${Math.round(g)} 經驗`:'上一場'}約 ${Math.ceil(left/g)} 場）`:''}`));};
+// 寵物、傭兵有最近幾場的經驗就照平均（x.xp；第 396 輪）
+const avgRow=(x,g)=>x.xp?.length>1?expRow(x,x.xp.reduce((a,b)=>a+b,0)/x.xp.length,x.xp.length):expRow(x,g);
 // 寵物、傭兵升下一級會多多少（成長是固定的；第 153 輪）
 // 寵物、傭兵的技能寫耗魔、現在夠放幾次（第 312、313 輪）
 const skMp=(s,mp)=>{const d=SKILLS[s.id],c=typeof d.mp==='function'?d.mp(s.lv):0;return `${d.name} Lv${s.lv}${c>0?`（耗魔 ${c}，現在夠放 ${Math.floor(mp/c)} 次）`:''}`;};
@@ -163,7 +165,7 @@ export function openStatus(tab='stat',onChange){
       h('button',{class:out?'on':'',onclick:()=>{setPetOut(p,x.uid);done();}},out?'出戰中':'出戰'),
       h('button',{class:'small',onclick:async()=>{if(await ask(`放生${x.name}（Lv${x.lv}，檔次合計 ${gradeSum(x)}${x.wins?`，一起打贏過 ${x.wins} 場`:''}${(o=>o.length&&o.every(y=>gradeSum(y)<gradeSum(x))?'，是同種最好的一隻':'')(p.pets.filter(y=>y.mon===x.mon&&y.uid!==x.uid))}${out?'，正在出戰':''}）？放生後就找不回來了。`,'放生')){releasePet(p,x.uid);done();}}},'放生')),
      h('div',{class:'row small wrap'},h('span',{class:'nw'},'生命 ',bar(x.hp,t.maxHp,'#c8463a'),` ${x.hp}/${t.maxHp}`),h('span',{class:'nw'},'魔力 ',bar(x.mp,t.maxMp,'#4f9ee8'),` ${x.mp}/${t.maxMp}`)),
-     expRow(x,G.last?.pet?.[x.uid]),
+     avgRow(x,G.last?.pet?.[x.uid]),
      h('div',{class:'small muted'},`攻擊 ${t.atk}　防禦 ${t.def}　敏捷 ${t.agi}　精神 ${t.spr}　回復 ${t.rec}`),
      // 寵物的屬性與打四種純屬性怪的加減（同主角那行；第 254 輪）；同種最好的標綠字在上面那行（第 256 輪）
      h('div',{class:'small muted'},`屬性 ${ELEMS.filter(k=>m.elem?.[k]).map(k=>`${ELEM_NAMES[k]}${m.elem[k]}`).join(' ')||'無'}・打純屬性：`+ELEMS.map(k=>{const v=Math.round(elemMod(m.elem,{[k]:10}));return `${ELEM_NAMES[k]}${v>0?'+':''}${v}%`;}).join(' ')),
@@ -182,7 +184,7 @@ export function openStatus(tab='stat',onChange){
     ...list.map(o=>{const d=OFFICERS[o.id],t=officerStats(o.id,o.lv);return h('div',{class:'panel col'},
      h('div',{class:'row'},h('b',{class:'gold grow'},`${d.name} Lv${o.lv}`,injTag(o.inj),cureTag(o)),h('span',{class:'small'},`見習${JOBS[d.job].name}`+(o.wins?`・一起打贏 ${o.wins} 場`:''))),
      h('div',{class:'row small wrap'},h('span',{class:'nw'},'生命 ',bar(o.hp,t.maxHp,'#c8463a'),` ${o.hp}/${t.maxHp}`),h('span',{class:'nw'},'魔力 ',bar(o.mp,t.maxMp,'#4f9ee8'),` ${o.mp}/${t.maxMp}`)),
-     expRow(o,G.last?.off?.[o.id]),
+     avgRow(o,G.last?.off?.[o.id]),
      h('div',{class:'small muted'},`攻擊 ${t.atk}　防禦 ${t.def}　敏捷 ${t.agi}　精神 ${t.spr}　回復 ${t.rec}${t.matk?`　魔攻 ${t.matk}`:''}`),
      nextLv(t,officerStats(o.id,o.lv+1)),
      h('div',{class:'small'},'技能：',officerUnit(o,0).skills.map(s=>skMp(s,o.mp)).join('、'),

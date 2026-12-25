@@ -296,7 +296,7 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    const ups=P.gainExp(p,r.exp),po0=P.petOutOf(p);G.last={p:r.exp,pet:po0?{[po0.uid]:r.petExp}:{},off:r.officerExp||{},skill:r.skillGain||{}};const ex=[...(po0&&r.petExp?[`${po0.name} +${r.petExp}`]:[]),...Object.entries(r.officerExp||{}).filter(([id,n])=>n&&p.officers[id]).map(([id,n])=>`${OFFICERS[id].name} +${n}`)];
    // 寵物（第 135 輪）、傭兵（第 136 輪）這場拿多少也寫
    // 主角離下一級還差多少、照這場的經驗大約再幾場（第 209 輪；第 393 輪改照最近 10 場平均，含這場）；後面寫這場打了幾回合（第 273 輪）
-   const need=expFor(p.lv+1)-p.exp,xs=[...(p.rec?.xp||[]),r.exp].slice(-10),avg=xs.reduce((a,b)=>a+b,0)/xs.length,left=avg>0&&need>0&&p.lv<MAX_LEVEL?`，還差 ${need} 升 Lv${p.lv+1}（照${xs.length>1?`最近 ${xs.length} 場平均`:'這場'}約 ${Math.ceil(need/avg)} 場）`:'';
+   const need=expFor(p.lv+1)-p.exp,xs=[...(p.rec?.xpAt===(p.dungeon?.place||p.place)&&p.rec.xp||[]),r.exp].slice(-10),avg=xs.reduce((a,b)=>a+b,0)/xs.length,left=avg>0&&need>0&&p.lv<MAX_LEVEL?`，還差 ${need} 升 Lv${p.lv+1}（照${xs.length>1?`最近 ${xs.length} 場平均`:'這場'}約 ${Math.ceil(need/avg)} 場）`:'';
    // 隊裡不只一個人出手時寫誰打最多（第 326 輪）
    // 寵物不是打最多的也寫牠打了幾成（第 370 輪）
    lines.push(`經驗 +${r.exp}`+(ex.length?`（${ex.join('、')}）`:'')+left+`。這場打了 ${b.round} 回合，打出 ${tl.out}、受到 ${tl.in} 傷害`+((t=>t.length>1?`，打最多的是${U(t[0][0])?.name}（${Math.round(100*t[0][1]/tl.out)}%）`+(e=>e&&e!==t[0]?`，${U(e[0]).name}打了 ${Math.round(100*e[1]/tl.out)}%`:'')(t.find(([k])=>U(k)?.kind==='pet')):'')(Object.entries(tl.by).sort((a,b)=>b[1]-a[1])))+((t=>t.length>1?`，挨打最多的是${U(t[0][0])?.name}（${Math.round(100*t[0][1]/tl.in)}%）`:'')(Object.entries(tl.took).sort((a,b)=>b[1]-a[1]))));
@@ -312,8 +312,8 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
    // 撿到比身上好的裝備也寫出來（第 231 輪）
    const cv=gotIds.filter(id=>ITEMS[id].kind==='crystal').reduce((t,id)=>t+sellPrice(id),0),bagCv=p.bag.filter(x=>ITEMS[x.id].kind==='crystal').reduce((t,x)=>t+sellPrice(x.id)*x.n,0);
    if(got.length)lines.push(`得到 ${got.join('、')}`+(cv?`（魔石值 ${cv} 金，身上魔石共值 ${bagCv} 金）`:''));const up=[...new Set(gotIds)].filter(id=>ITEMS[id].slot&&P.betterGear(p,id));if(up.length)lines.push(`${up.map(id=>ITEMS[id].name).join('、')}比身上的好，到狀態→裝備換上。`);if(lost.length)lines.push(`道具欄滿了，丟下 ${lost.join('、')}${lostV?`（值 ${lostV} 金）`:''}。回城到道具店賣掉，或在狀態→道具丟掉便宜的東西騰位置。`);
-   // 這趟出城（showTown 清掉 G.trip）贏了幾場、共拿多少經驗和多少錢的東西（第 387 輪）；也記升了幾級、抓了幾隻（回城總結用；第 389 輪）；p.rec.xp 留最近 10 場贏的經驗（狀態頁算平均；第 392 輪）
-   {const t=(G.trip||={n:0,exp:0,v:0});t.n++;t.exp+=r.exp;{const rc=p.rec;if(rc)rc.xp=[...(rc.xp||[]),r.exp].slice(-10);}t.lv=(t.lv||0)+ups.length;t.v+=gotIds.reduce((a,id)=>a+sellPrice(id),0);if(t.n>1)lines.push(`這趟出城贏了 ${t.n} 場，共拿 ${t.exp} 經驗、值 ${t.v} 金的東西。`);}
+   // 這趟出城（showTown 清掉 G.trip）贏了幾場、共拿多少經驗和多少錢的東西（第 387 輪）；也記升了幾級、抓了幾隻（回城總結用；第 389 輪）；p.rec.xp 留最近 10 場贏的經驗（狀態頁算平均；第 392 輪），換地點就重算（xpAt；第 394 輪）
+   {const t=(G.trip||={n:0,exp:0,v:0});t.n++;t.exp+=r.exp;{const rc=p.rec,at=p.dungeon?.place||p.place;if(rc){rc.xp=[...(rc.xpAt===at&&rc.xp||[]),r.exp].slice(-10);rc.xpAt=at;}}t.lv=(t.lv||0)+ups.length;t.v+=gotIds.reduce((a,id)=>a+sellPrice(id),0);if(t.n>1)lines.push(`這趟出城贏了 ${t.n} 場，共拿 ${t.exp} 經驗、值 ${t.v} 金的東西。`);}
    // 抓到已經有的種類時，比一下手上同種最好的那隻檔次（第 255 輪）
    const sameBest=x=>{const o=p.pets.filter(y=>y.mon===x.mon&&y.uid!==x.uid);if(!o.length)return '';const g=Math.max(...o.map(gradeSum)),d=gradeSum(x)-g;return `，手上同種最好的 ${g}${d>0?`，這隻高 ${d}`:d<0?`，這隻低 ${-d}`:'，一樣'}`;};
    // 捕捉到的寵物記在哪裡抓的（x.from＝地點 id，寵物頁顯示；第 363 輪）

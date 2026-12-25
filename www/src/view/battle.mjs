@@ -20,6 +20,7 @@ import {MONSTERS} from '../data/monsters.mjs';
 import {QUESTS} from '../data/quests.mjs';
 import {PLACES,PLACE_ORDER} from '../data/places.mjs';
 import {lockReason} from './field.mjs';
+import {openStatus} from './status.mjs';
 import {injuryOf} from '../core/injury.mjs';
 import {expFor,MAX_LEVEL,ELEMS,ELEM_NAMES} from '../core/stats.mjs';
 import {escapeRate,elemMod,raceMod} from '../core/combat.mjs';
@@ -357,7 +358,9 @@ export function showBattle({enemies,canEscape=true,scene='forest'}){
     // 自動戰鬥的結算只停 0.9 秒：抓到寵物、道具欄滿、任務完成、升級這類訊息另外用提示留久一點，免得一閃而過
     const note=lines.filter(t=>!/^(經驗 \+|得到 |聲望 \+|今天的聲望|任務進度)/.test(t));if(note.length)toast(note.join('　'),4000);
     cmd.replaceChildren(h('div',{class:'hint'},'勝利！'),box);await wait(900);return resolve('win');}
-   cmd.replaceChildren(h('div',{class:'hint'},'勝利！'),box,h('button',{class:'primary',onclick:()=>resolve('win')},'繼續'));
+   // 道具欄滿丟下的東西：按鈕打開道具欄，丟掉或用掉東西騰出位置就自動撿回來（第 398 輪）
+   const lostL=[...lostIds],pickBtn=lostL.length?h('button',{onclick:()=>openStatus('bag',()=>{const got=[];for(let i=lostL.length-1;i>=0;i--)if(P.addItem(p,lostL[i])){got.push(ITEMS[lostL[i]].name);lostL.splice(i,1);}if(got.length){save();toast(`撿回 ${got.join('、')}`+(lostL.length?`，還有 ${lostL.length} 個放不下`:''));}pickBtn.textContent=lostL.length?`整理道具欄，撿回丟下的（${lostL.length}）`:'丟下的都撿回來了';pickBtn.disabled=!lostL.length;})},`整理道具欄，撿回丟下的（${lostL.length}）`):null;
+   cmd.replaceChildren(h('div',{class:'hint'},'勝利！'),box,pickBtn,h('button',{class:'primary',onclick:()=>resolve('win')},'繼續'));
   }
 
   mount(root);drawTop();requestAnimationFrame(render);

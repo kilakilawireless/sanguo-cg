@@ -55,8 +55,8 @@ export function showMap(){
  // 晉級條件都夠了：有導師的城鎮節點標「可以晉級」（第 285 輪；維諾亞只有醫院、工房的導師）
  const pc=P.promoteCheck(p),promo=t=>pc.ok&&(t==='luoyang'||[...MEDIC_JOBS,...CRAFT_JOBS].includes(p.job));
  const full=p.bag.length>=P.BAG_SIZE-2?`道具欄 ${p.bag.length}/${P.BAG_SIZE}，回城賣`:'';
- // 上次在這裡打是幾場前（p.rec.at；第 382 輪）
- const rcN=(p.rec?.win||0)+(p.rec?.lose||0)+(p.rec?.run||0),lastAt=id=>(v=>v==null?'':rcN-v>0?`・${rcN-v} 場前來過`:'・剛在這裡打過')(p.rec?.at?.[id]);
+ // 上次在這裡打是幾場前（p.rec.at；第 382 輪）、每場約多少經驗（p.rec.px；第 395 輪）
+ const rcN=(p.rec?.win||0)+(p.rec?.lose||0)+(p.rec?.run||0),lastAt=id=>(v=>v==null?'':rcN-v>0?`・${rcN-v} 場前來過`:'・剛在這裡打過')(p.rec?.at?.[id])+(x=>x>0?`，每場約 ${x} 經驗`:'')(p.rec?.px?.[id]);
  // 已平定的地點寫打倒頭目幾次（用圖鑑的打倒數 p.rec.n；第 366 輪）
  const nodes=PLACE_ORDER.filter(seen).map(id=>{const pl=PLACES[id],lock=lockReason(p,id);
   const town=TOWNS.includes(id);return h('button',{class:'node'+(town?' primary':''),style:{left:pl.x*100+'%',top:pl.y*100+'%'},disabled:!!lock,onclick:()=>town?go.town(id):enter(id)},

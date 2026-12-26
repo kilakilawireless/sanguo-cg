@@ -1,7 +1,7 @@
 // 城鎮（法蘭城、維諾亞村）：曹操傳式選單，點設施找 NPC。就職、轉職、晉級、學技能、商店、醫院都在這裡。
 import {h,mount,spriteCanvas,talk,toast,choose,modal,ask} from './ui.mjs';
 import {G,go,save,hud,repTitle} from '../game.mjs';
-import {openStatus,itemLine,vsWorn,potButton,statusButton} from './status.mjs';
+import {openStatus,itemLine,vsWorn,potButton,statusButton,whereGather} from './status.mjs';
 import * as P from '../core/player.mjs';
 import {JOBS,COMBAT_JOBS,GATHER_JOBS,CRAFT_JOBS,MEDIC_JOBS,CHANGE_FEE,PROMOTE_FEE,RANK_SKILL,skillCap,gearCap} from '../data/jobs.mjs';
 import {SKILLS,SKILL_SLOTS,SKILL_EXP} from '../data/skills.mjs';
@@ -338,6 +338,8 @@ function workshopCraft(redraw){
   return h('div',{class:'col'},h('div',{class:'row'},h('span',{class:'gold grow'},`魔力 ${p.mp}　道具欄 ${p.bag.length}/${P.BAG_SIZE}`),h('button',{class:'small'+(craftOnlyOk?' on':''),onclick:()=>{p.settings.craftOnlyOk=!craftOnlyOk;save();refresh();}},`只看做得出來的（${okN}）`)),craftOnlyOk&&!okN?h('div',{class:'small muted'},'現在沒有做得出來的，材料或魔力不夠。'):null,...shown.map(([id,r])=>{const c=P.canCraft(p,id);
    return h('div',{class:'row',style:c.ok?null:{opacity:.6}},h('span',{class:'grow'},`${ITEMS[id].name}（${r.lv} 級${SKILLS[r.skill].name}）`,
     h('div',{class:'small muted'},itemLine(id),ITEMS[id].slot&&P.canEquip(p,id).ok?vsWorn(p,id):null,hpNeed(p,ITEMS[id]),!ITEMS[id].slot&&P.countItem(p,id)?`（身上 ${P.countItem(p,id)} 個）`:''),h('div',{class:'small'},...r.mats.map(([m,n])=>h('span',{class:P.countItem(p,m)>=n?'green':'red'},`${ITEMS[m].name} ${P.countItem(p,m)}/${n}　`)),`魔力 ${P.craftMp(p,id)}`,expTag(r),(mv=>`・材料賣店值 ${mv} 金，成品賣 ${sellPrice(id)} 金`)(r.mats.reduce((t,[m,n])=>t+sellPrice(m)*n,0))),
+    // 缺的材料寫哪裡採得到（借 status.mjs whereGather；第 402 輪）
+    (w=>w.length?h('div',{class:'small muted'},'缺的'+w.join('；')):null)(r.mats.filter(([m,n])=>P.countItem(p,m)<n).map(([m])=>(g=>g?`${ITEMS[m].name}在${g.trim()}`:'')(whereGather(m))).filter(Boolean)),
     // 材料拿去賣值多少、成品賣多少，看做了划不划算（第 367 輪）
     !c.ok&&!c.msg.startsWith('材料')?h('div',{class:'small red'},c.msg):null, // 技能等級、魔力不夠也寫出來，不然反灰看不出為什麼（第 73 輪）
     ...r.mats.filter(([m,n])=>P.countItem(p,m)<n).map(([m])=>matFrom(m)&&h('div',{class:'small muted'},`${ITEMS[m].name}：${matFrom(m)}`))),

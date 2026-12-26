@@ -150,6 +150,8 @@ export function openStatus(tab='stat',onChange){
    // 「整理」照種類排：藥、魔石、材料、武器、防具、重要道具，同種照道具表順序（第 130 輪）；最上面寫魔石共值多少（第 289 輪）
    const ORD=['use','crystal','material','weapon','armor','key'],IDX=Object.keys(ITEMS),rank=x=>{const k=ORD.indexOf(ITEMS[x.id].kind);return (k<0?9:k)*1e4+IDX.indexOf(x.id);};
    body=h('div',{class:'col'},h('div',{class:'row'},h('span',{class:'small muted grow'},`道具欄 ${p.bag.length}/${BAG_SIZE}`+(cv=>cv?`・魔石共值 ${cv} 金`:'')(p.bag.filter(x=>ITEMS[x.id].kind==='crystal').reduce((a,x)=>a+sellPrice(x.id)*x.n,0))),p.bag.length>1?h('button',{class:'small',onclick:()=>{p.bag.sort((a,b)=>rank(a)-rank(b));toast('照種類排好了。');done();}},'整理'):null),
+    // 道具欄快滿時一鍵丟掉最便宜的一格（不丟藥、重要道具、接著的委託要的東西，要確認；第 401 輪）
+    p.bag.length>=BAG_SIZE-2?(x=>x?h('button',{class:'small',onclick:async()=>{if(await ask(`丟掉${ITEMS[x.id].name}${x.n>1?`（${x.n} 個）`:''}？只值 ${sellPrice(x.id)*x.n} 金，丟了就找不回來。`,'丟掉')){removeItem(p,x.id,x.n);done();}}},`丟掉最便宜的一格：${ITEMS[x.id].name}${x.n>1?` ×${x.n}`:''}（值 ${sellPrice(x.id)*x.n} 金）`):null)((qi=>p.bag.filter(x=>!['key','use'].includes(ITEMS[x.id].kind)&&!qi.has(x.id)).sort((a,b)=>sellPrice(a.id)*a.n-sellPrice(b.id)*b.n)[0])(new Set(QUEST_ORDER.filter(id=>questOf(p,id)?.state==='active'&&QUESTS[id].need.item).map(id=>QUESTS[id].need.item)))):null,
     ...p.bag.map(x=>h('div',{class:'row'},h('span',{class:'grow'},ITEMS[x.id].name,x.n>1?` ×${x.n}`:'',h('div',{class:'small muted'},itemLine(x.id),sellTag(x),needTag(x),ITEMS[x.id].slot?(c=>c.ok?vsWorn(p,x.id):h('span',{class:'red'},`　穿不了：${c.msg}`))(canEquip(p,x.id)):null)),
      ITEMS[x.id].kind==='use'?h('button',{onclick:()=>useOn(x.id)},'使用'):null,
      ITEMS[x.id].slot&&canEquip(p,x.id).ok?h('button',{onclick:()=>{const r=equip(p,x.id);toast(r.msg);done();}},'穿上'):null,

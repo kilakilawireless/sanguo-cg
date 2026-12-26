@@ -137,7 +137,8 @@ export function showField({paused=false,resume='walk'}={}){
  const hurtTag=p=>{const n=P.careTargets(p).filter(x=>x.o.inj>0).length;return n?h('span',{class:'small',style:{color:'#ffb27a',textShadow:'0 1px 3px #000,0 0 2px #000'}},`　受傷 ${n} 人`):null;};
  // 野外上方也寫這裡做得到的委託進度（第 337 輪）
  const questTag=p=>{const q=questHere(p,d.place);return q.length?h('span',{class:'small',style:{color:'var(--gold2)',textShadow:'0 1px 3px #000,0 0 2px #000'}},'　委託 '+q.map(id=>`${QUESTS[id].name} ${P.questProgress(p,id)}/${QUESTS[id].need.n}`).join('、')):null;};
- const bagTag=p=>p.bag.length<P.BAG_SIZE-2?null:h('span',{class:'small',style:{color:'var(--red)',textShadow:'0 1px 3px #000,0 0 2px #000'}},`　道具欄 ${p.bag.length}/${P.BAG_SIZE}${p.bag.length>=P.BAG_SIZE?' 滿了':''}`);
+ // 點道具欄快滿的標籤直接打開道具欄（先停下來；第 400 輪）
+ const bagTag=p=>p.bag.length<P.BAG_SIZE-2?null:h('span',{class:'small',title:'打開道具欄',onclick:()=>{mode='stop';openStatus('bag',drawUi);},style:{color:'var(--red)',cursor:'pointer',textDecoration:'underline',textShadow:'0 1px 3px #000,0 0 2px #000'}},`　道具欄 ${p.bag.length}/${P.BAG_SIZE}${p.bag.length>=P.BAG_SIZE?' 滿了':''}`);
  // 採到的東西有委託要：寫還差幾個（湊齊的另外由 newlyReady 提示；第 188 輪）
  function questLeft(item){
   if(!item)return '';
